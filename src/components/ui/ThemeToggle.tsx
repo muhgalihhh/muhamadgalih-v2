@@ -1,37 +1,23 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
-import { Sun, Moon } from "lucide-react";
 import { useTheme } from "@/components/providers/ThemeProvider";
+import sky from "@/components/hero/Sky.module.css";
 
+/** Click: the sun goes down and the moon comes up, together with the sky in the hero. All CSS, see Sky.module.css. */
 export default function ThemeToggle() {
   const { resolvedTheme, toggle } = useTheme();
-  const isDark = resolvedTheme === "dark";
 
   return (
-    <motion.button
+    <button
+      type="button"
       onClick={toggle}
-      className="w-9 h-9 rounded-full cartoon-border-sm flex items-center justify-center hover:-translate-y-0.5 active:translate-y-0 transition-transform relative overflow-hidden"
-      style={{ backgroundColor: "#FFFEF0" }}
-      aria-label="Toggle dark mode"
-      whileTap={{ scale: 0.85 }}
-      transition={{ type: "spring", stiffness: 400, damping: 15 }}
+      aria-label={resolvedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      className={`${sky.time} ${sky.porthole} w-11 h-11 shrink-0 cursor-pointer border-2 border-white/70 hover:scale-105 active:scale-90`}
     >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span
-          key={isDark ? "sun" : "moon"}
-          initial={{ y: -16, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 16, opacity: 0 }}
-          transition={{ duration: 0.18 }}
-          className="flex items-center justify-center"
-        >
-          {isDark
-            ? <Sun size={16} className="text-yellow-500" strokeWidth={2} />
-            : <Moon size={16} className="text-indigo-500" strokeWidth={2} />
-          }
-        </motion.span>
-      </AnimatePresence>
-    </motion.button>
+      <span className={sky.orbit} aria-hidden="true">
+        <img src="/hero/sun.svg" alt="" />
+        <img src="/hero/moon.svg" alt="" />
+      </span>
+    </button>
   );
 }

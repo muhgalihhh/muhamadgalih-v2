@@ -10,7 +10,6 @@
     "test": "node --test src/lib/*.test.ts"
   },
   "dependencies": {
-    "@react-three/fiber": "^9.8.2",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.105.4",
     "@tiptap/core": "^3.31.4",

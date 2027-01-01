@@ -1,0 +1,218 @@
+{
+  "note": "Values before the redesign changed them (titles, covers, featured, two logos, one typo)",
+  "projects": [
+    {
+      "id": "8e8cce93-b4e3-4eb8-91ae-4a317aece6ec",
+      "slug": "daylight-asia-ui-ux-design",
+      "title": "Daylight Asia - UI UX Design",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1782676839214.webp",
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1782676847750.webp"
+      ],
+      "featured": false
+    },
+    {
+      "id": "2fe1cd4d-65b3-4b66-aa38-85d4a6bb914a",
+      "slug": "implementasi-fuzzy-saw-dalam-penentuan-dosen-pembimbing",
+      "title": "Implementasi Fuzzy SAW dalam Penentuan Dosen Pembimbing Kerja Praktik",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1782593396969.webp"
+      ],
+      "featured": false
+    },
+    {
+      "id": "b825a162-27fc-446b-b1e3-da2fe8878b5c",
+      "slug": "optimalisasi-pemenuhan-gizi-dengan-algoritma-genetika-untuk",
+      "title": "Optimalisasi Pemenuhan Gizi dengan Algoritma Genetika untuk RDA",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1782593897364.webp"
+      ],
+      "featured": false
+    },
+    {
+      "id": "1cde477e-e934-4f53-a013-cacf7dec1699",
+      "slug": "pareeduhub-online-course-platform-lms",
+      "title": "Pareeduhub - Online Course Platform (LMS)",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1782547844881.webp",
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1782547853020.webp"
+      ],
+      "featured": false
+    },
+    {
+      "id": "78792f79-5c1d-4ef2-8809-46a881f6ca0d",
+      "slug": "gold-price-prediction-with-knn-and-linear-regression",
+      "title": "Gold Price Prediction with KNN and Linear Regression",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1782593653539.webp",
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1782593678028.webp"
+      ],
+      "featured": false
+    },
+    {
+      "id": "d469a460-de98-4fad-9ab9-e41cf9bbd820",
+      "slug": "analisis-sentimen-fenomena-kaburajadulu-pada-platform-x",
+      "title": "ANALISIS SENTIMEN FENOMENA #KABURAJADULU PADA PLATFORM X MENGGUNAKAN LONG SHORT-TERM MEMORY (LSTM)",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785342981392.webp"
+      ],
+      "featured": false
+    },
+    {
+      "id": "2b3550b6-7ebe-41fa-99bf-c373bccf02b4",
+      "slug": "end-to-end-ui-ux-enhancement-of-the-selasar-sunaryo-art",
+      "title": "end-to-end UI/UX enhancement of the Selasar Sunaryo Art Space website",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785344425123.webp",
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785344641410.webp",
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785344651247.webp"
+      ],
+      "featured": false
+    },
+    {
+      "id": "1962930a-aa0a-414a-8a69-3fcb76d677bc",
+      "slug": "implementasi-algoritma-genetika-untuk-penentuan-komposisi",
+      "title": "Implementasi Algoritma Genetika untuk Penentuan Komposisi Portofolio Saham Optimal dengan Pendekatan Multi-Objektif",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785343317209.webp"
+      ],
+      "featured": false
+    },
+    {
+      "id": "778c1927-be1f-4ce3-8dd6-44732e56a07a",
+      "slug": "mini-tournament-kangkung-bakar-by-momentum",
+      "title": "Mini Tournament Kangkung Bakar by Momentum",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785331575471.webp"
+      ],
+      "featured": false
+    },
+    {
+      "id": "77f681d6-fa3c-402b-8b69-7495f9409f94",
+      "slug": "optimize-random-forest-classification-performance-on-lung",
+      "title": "Optimize Random Forest Classification Performance on Lung Cancer Data Imbalance with SMOTE Method",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785342594923.webp"
+      ],
+      "featured": false
+    },
+    {
+      "id": "1f8a3c58-2ab9-41cc-984f-31885d677753",
+      "slug": "sistem-pembelajaran-siswa-sekolah-dasar",
+      "title": "Sistem Pembelajaran Siswa Sekolah Dasar",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785343837826.webp"
+      ],
+      "featured": false
+    },
+    {
+      "id": "d91d5345-5f20-4d21-9323-df0b8965359d",
+      "slug": "situbel-sistem-tugas-belajar-employee-further-study",
+      "title": "SiTubel (Sistem Tugas Belajar) — Employee Further Study Management System",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785341457048.webp",
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785341470923.webp"
+      ],
+      "featured": false
+    },
+    {
+      "id": "430f61d0-1f59-437b-b13e-01ec9ed018da",
+      "slug": "graphic-designer-at-pt-bukhori-indonesia",
+      "title": "Graphic Designer at PT Bukhori Group Indonesia",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785337177304.webp",
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785337181272.webp",
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785337185772.webp",
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785337189251.webp"
+      ],
+      "featured": false
+    },
+    {
+      "id": "9f12f31b-f11e-4564-8717-4e0cac5e7662",
+      "slug": "marii-club-x-hpc-golden-hour-padel-session-by-momentum",
+      "title": "Marii Club x HPC Golden Hour Padel Session by Momentum",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785332354221.webp",
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785332362787.webp"
+      ],
+      "featured": false
+    },
+    {
+      "id": "e1d002e4-b147-451b-b1a1-cb8d2f7a702b",
+      "slug": "mini-tournament-notary-cup-jateng",
+      "title": "Mini Tournament NOTARY CUP JATENG",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785333041152.webp",
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785333053082.webp",
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785333056195.webp",
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785333058748.webp",
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785333062110.webp"
+      ],
+      "featured": false
+    },
+    {
+      "id": "982c10c7-c5af-4b57-b5fe-ca5a81b99488",
+      "slug": "foldin-space-ui-ux-redesign-design-system",
+      "title": "FoldIn.space - UI/UX Redesign & Design System",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1782549199666.webp",
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1782549326273.webp"
+      ],
+      "featured": false
+    },
+    {
+      "id": "5cb97108-857e-40ca-bbeb-3e8ab735fe0b",
+      "slug": "bakery-shop-bakery-erp-system",
+      "title": "Bakery Shop - Bakery ERP System",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1782679639228.webp",
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1782679846417.webp"
+      ],
+      "featured": false
+    },
+    {
+      "id": "f9ff1a14-b9cb-4d8d-b022-3e4fffc84b88",
+      "slug": "pemodelan-pengguna-spotify-menggunakan-machine-learning",
+      "title": "Pemodelan Pengguna Spotify Menggunakan Machine Learning: Reduksi  Dimensi, Klasterisasi, dan Analisis Aturan Asosiasi",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1782593143924.webp",
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1782593192581.webp"
+      ],
+      "featured": false
+    },
+    {
+      "id": "8d8f44e7-e028-4538-967f-673f9ffd25d9",
+      "slug": "pengembangan-sistem-otomatisasi-web-scraping-dan-ringkasan",
+      "title": "PENGEMBANGAN SISTEM OTOMATISASI WEB SCRAPING DAN RINGKASAN BERITA MENGGUNAKAN FLASK, NLTK, DAN PENDEKATAN METODE TF-IDF",
+      "image_urls": [
+        "https://nzmvgjjepavdtynscaui.supabase.co/storage/v1/object/public/portfolio/projects/1785343637302.webp"
+      ],
+      "featured": false
+    }
+  ],
+  "skills": [
+    {
+      "id": "f77dd0d8-da32-4442-8cf6-d3c365ab5663",
+      "name": "NumPy",
+      "icon": "https://images.seeklogo.com/logo-png/39/2/numpy-logo-png_seeklogo-398690.png"
+    },
+    {
+      "id": "58792390-36b2-49db-b88b-936acc5b12e0",
+      "name": "Microsoft Office",
+      "icon": "https://images.icon-icons.com/1156/PNG/512/1486565573-microsoft-office_81557.png"
+    }
+  ],
+  "education": [
+    {
+      "id": "c696d969-5d46-4ea6-b951-9295bda1f140",
+      "institution": "Madrasah Aliyah Negeri 02 Cilacap",
+      "institution_logo_url": "https://dataset.jogjakota.go.id/uploads/group/2022-09-12-073305.995999logo.png"
+    }
+  ],
+  "experiences": [
+    {
+      "id": "9949d633-fdb6-4463-b58f-9d3a88594398",
+      "role": "Machine Learning, Data Science & Analysis (Asignment)"
+    }
+  ]
+}

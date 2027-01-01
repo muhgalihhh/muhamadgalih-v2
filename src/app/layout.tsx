@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { Syne, Plus_Jakarta_Sans } from "next/font/google";
+import { Gabarito, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import PublicLayout from "@/components/ui/PublicLayout";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { getProfile } from "@/lib/data/portfolio";
 import { SITE_URL } from "@/lib/siteUrl";
 
-const syne = Syne({
+const gabarito = Gabarito({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-syne",
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-gabarito",
   display: "swap",
 });
 
@@ -45,12 +45,12 @@ export default async function RootLayout({
   const profile = await getProfile();
 
   return (
-    <html lang="en" className={`${syne.variable} ${jakarta.variable} h-full`} suppressHydrationWarning>
+    <html lang="en" className={`${gabarito.variable} ${jakarta.variable} h-full`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
-        {/* Anti-FOUC: apply dark class before React hydrates */}
+        {/* Before the first paint: the dark class, and no splash when somebody comes back with the Back button */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(!t&&d)){document.documentElement.classList.add('dark');}if(sessionStorage.getItem('splash-seen')==='1'){document.documentElement.classList.add('splash-seen');}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(!t&&d)){document.documentElement.classList.add('dark');}if(performance.getEntriesByType('navigation')[0].type==='back_forward'){document.documentElement.classList.add('no-intro');}}catch(e){}})();`,
           }}
         />
       </head>

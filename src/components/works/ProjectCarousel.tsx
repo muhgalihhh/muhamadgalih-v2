@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { ROUND_BUTTON } from "@/components/ui/Modal";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export default function ProjectCarousel({
   images,
@@ -33,8 +35,8 @@ export default function ProjectCarousel({
   };
 
   return (
-    <div className="mb-4">
-      <div className="relative w-full aspect-video rounded-xl overflow-hidden cartoon-border-sm bg-black/10">
+    <div>
+      <div className="relative w-full aspect-video rounded-xl overflow-hidden cartoon-border-sm bg-ink/5">
         <AnimatePresence custom={direction} mode="popLayout">
           <motion.img
             key={current}
@@ -56,31 +58,35 @@ export default function ProjectCarousel({
               type="button"
               onClick={() => go(-1)}
               aria-label="Previous"
-              className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/40 text-white text-xs flex items-center justify-center hover:bg-black/60 transition-colors z-10"
+              className={`absolute left-3 top-1/2 -translate-y-1/2 z-10 ${ROUND_BUTTON}`}
             >
-              ‹
+              <ChevronLeft size={20} />
             </button>
             <button
               type="button"
               onClick={() => go(1)}
               aria-label="Next"
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/40 text-white text-xs flex items-center justify-center hover:bg-black/60 transition-colors z-10"
+              className={`absolute right-3 top-1/2 -translate-y-1/2 z-10 ${ROUND_BUTTON}`}
             >
-              ›
+              <ChevronRight size={20} />
             </button>
           </>
         )}
       </div>
 
       {images.length > 1 && (
-        <div className="flex justify-center gap-1.5 mt-2">
+        <div className="flex justify-center mt-2">
           {images.map((_, i) => (
             <button
               key={i}
               type="button"
               onClick={() => { setDirection(i > current ? 1 : -1); setCurrent(i); }}
-              className={`w-1.5 h-1.5 rounded-full transition-all ${i === current ? "bg-black/50 w-4" : "bg-black/20"}`}
-            />
+              aria-label={`Picture ${i + 1}`}
+              aria-current={i === current}
+              className="p-1.5 cursor-pointer"
+            >
+              <span className={`block h-1.5 rounded-full transition-all ${i === current ? "bg-ink w-5" : "bg-ink/25 w-1.5"}`} />
+            </button>
           ))}
         </div>
       )}

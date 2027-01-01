@@ -2,8 +2,6 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 
-type Theme = "light" | "dark" | "system";
-
 interface ThemeContextValue {
   resolvedTheme: "light" | "dark";
   toggle: () => void;
@@ -15,29 +13,28 @@ const ThemeContext = createContext<ThemeContextValue>({
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("system");
   const [resolved, setResolved] = useState<"light" | "dark">("light");
 
-  useEffect(() => {
-    const stored = localStorage.getItem("theme") as Theme | null;
-    if (stored === "light" || stored === "dark") setTheme(stored);
-  }, []);
+  const apply = (theme: "light" | "dark") => {
+    setResolved(theme);
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  };
 
+  // The visitor's choice, else that of the system: the same rule as the script in app/layout.tsx
   useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const resolve = () => {
-      const r = theme === "system" ? (mq.matches ? "dark" : "light") : theme;
-      setResolved(r);
-      document.documentElement.classList.toggle("dark", r === "dark");
+      const stored = localStorage.getItem("theme");
+      apply(stored === "light" || stored === "dark" ? stored : mq.matches ? "dark" : "light");
     };
     resolve();
-    if (theme === "system") mq.addEventListener("change", resolve);
+    mq.addEventListener("change", resolve);
     return () => mq.removeEventListener("change", resolve);
-  }, [theme]);
+  }, []);
 
   const toggle = () => {
-    const next: Theme = resolved === "dark" ? "light" : "dark";
-    setTheme(next);
+    const next = resolved === "dark" ? "light" : "dark";
+    apply(next);
     localStorage.setItem("theme", next);
   };
 

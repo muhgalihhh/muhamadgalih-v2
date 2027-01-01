@@ -1,0 +1,94 @@
+/* One number drives day and night: 0 = noon, 1 = midnight. It is animated, so the sun can set,
+   the sky can pass through dusk and the moon can rise, and a second click just turns it around. */
+@property --night { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+.time { --night: 0; transition: --night 1.6s cubic-bezier(.6, 0, .25, 1); }
+:global(.dark) .time { --night: 1; }
+
+.sky { position: absolute; inset: 0; background: linear-gradient(#3FA9EF, #7CCBF8 78%); }
+.skyNight, .dusk { position: absolute; inset: 0; }
+.skyNight { background: linear-gradient(#12143F, #2B2E72 85%); opacity: var(--night); }
+.dusk { background: linear-gradient(#5B4FA6 0%, #F08A7B 55%, #FFC874 90%); opacity: calc(3.4 * var(--night) * (1 - var(--night))); }
+
+.stars { position: absolute; inset: 0; width: 100%; height: 100%; opacity: calc(2 * var(--night) - 1); }
+.twinkle { animation: twinkle 3.6s ease-in-out infinite alternate; }
+.twinkle + .twinkle { animation-delay: -3.6s; }
+
+/* Sun and moon sit on one big wheel whose hub is below the screen */
+.wheel { position: absolute; left: 50%; top: 110%; width: 0; height: 0; --r: 104svh; --a: 37deg; --m: calc(-1 * var(--a)); --size: clamp(110px, 21svh, 200px); transform: rotate(calc(var(--night) * 150deg)); }
+.sun, .moon { position: absolute; width: var(--size); height: var(--size); margin: calc(var(--size) / -2); max-width: none; }
+.sun { transform: rotate(var(--a)) translateY(calc(-1 * var(--r))); }
+.moon { transform: rotate(calc(var(--m) - 150deg)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * var(--m) - 12deg)) scale(.82); }
+
+/* The theme button is the same sky, seen through a porthole */
+.porthole { transition: --night 1.6s cubic-bezier(.6, 0, .25, 1), scale .2s; position: relative; overflow: hidden; border-radius: 999px; background: linear-gradient(#3FA9EF, #A5DCFB); }
+.porthole::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#12143F, #3A3E8F); opacity: var(--night); }
+.orbit { position: absolute; left: 50%; top: 150%; transform: rotate(calc(var(--night) * 180deg)); }
+.orbit img { position: absolute; width: 1.9rem; height: 1.9rem; margin: -.95rem; max-width: none; transform: translateY(-2.5rem); }
+.orbit img + img { transform: rotate(180deg) translateY(-2.5rem) rotate(-12deg); }
+
+/* Every cloud is drawn twice, the night version fades in on top */
+.cloud { position: absolute; display: block; }
+.cloud img { display: block; width: 100%; height: auto; max-width: none; }
+.cloud img + img { position: absolute; inset: 0; opacity: var(--night); }
+/* A still of the character, and the living one on top as soon as it is ready */
+.figure { aspect-ratio: 13 / 10; }
+/* larger than the still, so that nothing he throws or drops is cut off by an invisible box (`over` in acts.ts) */
+.figure canvas { position: absolute; left: -45%; bottom: 0; width: 190%; height: 135%; max-width: none; visibility: hidden; }
+.figure[data-live="true"] canvas { visibility: visible; }
+.figure[data-live="true"] img { visibility: hidden; }
+.drift { animation: drift 38s ease-in-out infinite alternate; }
+
+.birds { opacity: calc(1 - 1.6 * var(--night)); }
+.flight { position: absolute; left: 0; animation: fly 34s linear infinite; }
+.bird { display: block; aspect-ratio: 713 / 812; background: url("/hero/bird.svg") 0 0 / 400% 100%; animation: flap .62s steps(4) infinite; }
+
+/* The last bank of clouds has the colour of the page below it, so the sky ends in the next section */
+.bank { --w: max(100vw, 1080px); position: absolute; top: calc(100% - var(--lift, 0svh)); left: 50%; width: var(--w); margin-left: calc(var(--w) / -2); }
+.bank::after { content: ""; position: absolute; inset: calc(100% - 2px) 0 auto; height: 100svh; background: color-mix(in srgb, #11132E calc(var(--night) * 100%), #FFFFFF); }
+
+@media (max-aspect-ratio: 1/1) { .bank { --lift: 7svh; } .wheel { --r: 67svh; --a: 13deg; --size: 96px; } }
+
+/* Page headers, dialogs and the footer: a short piece of the same sky. Sun and moon take turns in the same spot.
+   Their bank is the `low` drawing, whose lower edge is empty, so it stands exactly on the bottom and runs into the page. */
+.header { container-type: inline-size; }
+.header .bank { --lift: calc(var(--w) * .117); }
+.header .wheel { left: 22%; top: calc(100% + 11rem); --r: 24rem; --a: -8deg; --m: -8deg; --size: 5.5rem; }
+/* on phones and tablets he stands in the middle: show the end of the drawing, where the clouds are low */
+@media (max-width: 1023px) { .header .bank { left: auto; right: 0; margin-left: 0; } }
+@media (min-width: 1024px) {
+  .header .wheel { left: 54%; top: 40rem; --r: 31rem; --a: 4deg; --m: 4deg; --size: 8.5rem; }
+}
+
+/* The cloud tower of a project page, with the sun looking over its shoulder */
+.pile { right: 0; bottom: 0; width: clamp(15rem, 40vw, 46rem); }
+.tower .wheel { left: auto; right: 0; top: 100%; --r: clamp(13rem, 33vw, 38rem); --a: -45deg; --m: -45deg; }
+
+.strip .bank { --w: max(100cqw, 40rem); }
+.stripText { padding-bottom: calc(max(100cqw, 40rem) * .117 + .5rem); }
+
+/* The footer: the day ends. The page hangs into it as a ceiling of clouds, the sun goes down at the bottom. */
+.closing .sky { background: linear-gradient(#4DB1F1, #A9DCF8 42%, #F6E6DC 64%, #FFDCA3 80%, #FFB98C 96%); }
+.closing .wheel { left: 90%; top: calc(100% + 14rem); --r: 24rem; --a: 0deg; --m: 0deg; --size: 9rem; }
+.under { left: 50%; top: -1px; width: max(100vw, 1080px); margin-left: calc(max(100vw, 1080px) / -2); }
+.ground { background: color-mix(in srgb, #11132E calc(var(--night) * 100%), #FFFFFF); }
+@media (min-width: 1280px) {
+  .closing .wheel { left: 54%; top: calc(100% + 11rem); --size: 12rem; }
+}
+
+/* Picture shown instead of the 3D character when there is no WebGL */
+.flat { filter: brightness(calc(1 - .35 * var(--night))); }
+
+.bubble { opacity: 0; transform: scale(.4) rotate(-8deg); transform-origin: 0 100%; transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), opacity .15s; }
+.bubble[data-on="1"] { opacity: 1; transform: none; }
+
+@keyframes twinkle { from { opacity: 1 } to { opacity: .35 } }
+@keyframes drift { from { transform: translateX(-2.5vw) } to { transform: translateX(3vw) } }
+@keyframes fly { from { transform: translateX(-30vw) } to { transform: translateX(125vw) } }
+@keyframes flap { to { background-position-x: 133.3333% } }
+
+@media (prefers-reduced-motion: reduce) {
+  .time { transition: none; }
+  .twinkle, .drift, .bird { animation: none; }
+  .flight { animation: none; transform: translateX(62vw); }
+}

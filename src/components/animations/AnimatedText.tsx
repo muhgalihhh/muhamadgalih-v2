@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import { motion } from "framer-motion";
 
 interface AnimatedTextProps {
@@ -9,8 +10,6 @@ interface AnimatedTextProps {
   once?: boolean;
   /** Render as a real heading so pages have an outline for screen readers and SEO. */
   as?: "div" | "h1" | "h2";
-  /** Extruded 3D block letters (see .text-3d). */
-  depth?: boolean;
 }
 
 const containerVariants = {
@@ -42,30 +41,31 @@ export default function AnimatedText({
   staggerDelay = 0.04,
   once = false,
   as = "div",
-  depth,
 }: AnimatedTextProps) {
   const words = text.split(" ");
   const Tag = motion[as];
 
   return (
     <Tag
-      className={`max-w-full ${depth ? "text-3d" : ""} ${className ?? ""}`}
+      className={`max-w-full tracking-[-0.03em] ${className ?? ""}`}
       custom={staggerDelay}
       variants={containerVariants}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once, margin: "-50px" }}
+      viewport={{ once, margin: "-50px 0px" }}
     >
       {words.map((word, i) => (
+        <Fragment key={i}>
         <motion.span
-          key={i}
-          className="inline-block mr-[0.3em] last:mr-0 perspective-midrange"
+          className="inline-block perspective-midrange"
           variants={wordContainerVariants}
         >
           <motion.span className="inline-block origin-bottom" variants={wordVariants}>
             {word}
           </motion.span>
         </motion.span>
+        {" "}
+        </Fragment>
       ))}
     </Tag>
   );

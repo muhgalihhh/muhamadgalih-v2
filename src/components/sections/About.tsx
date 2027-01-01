@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { Fragment, useRef, useEffect } from "react";
 import {
   motion,
   useInView,
@@ -9,13 +9,12 @@ import {
   animate,
 } from "framer-motion";
 import AnimatedText from "@/components/animations/AnimatedText";
-import ScrollReveal from "@/components/animations/ScrollReveal";
-import Sticker3DSpot from "@/components/animations/Sticker3DSpot";
+import LanyardBadge from "@/components/lanyard/LanyardBadge";
 import type { Profile } from "@/types/portfolio";
 
 function buildStats(profile?: Profile | null, projectsCount = 0) {
   return [
-    { value: projectsCount,                    suffix: "+", label: "Projects shipped" },
+    { value: projectsCount,                    suffix: "",  label: "Projects shipped" },
     { value: profile?.years_experience ?? 3,   suffix: "+", label: "Years across code & canvas" },
     { value: profile?.clients_count    ?? 2,   suffix: "+", label: "Clients who came back" },
     { value: profile?.coffee_label     ?? "∞", suffix: "",  label: "Cups of coffee, uncounted" },
@@ -24,7 +23,7 @@ function buildStats(profile?: Profile | null, projectsCount = 0) {
 
 function CountUp({ value, suffix }: { value: number | string; suffix: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, { once: false, margin: "-80px" });
+  const isInView = useInView(ref, { once: false, margin: "-80px 0px" });
   const motionVal = useMotionValue(0);
   const rounded = useTransform(motionVal, (v) => Math.round(v));
 
@@ -38,13 +37,23 @@ function CountUp({ value, suffix }: { value: number | string; suffix: string }) 
   }, [isInView, value, motionVal]);
 
   return (
-    <span ref={ref} className="font-display font-extrabold text-cream text-2xl md:text-[1.75rem] leading-none tabular-nums">
+    <span ref={ref} className="font-display font-extrabold text-ink text-2xl md:text-[1.75rem] leading-none tabular-nums">
       {typeof value === "string" ? (
         <>{value}{suffix}</>
       ) : (
         <><motion.span>{rounded}</motion.span>{suffix}</>
       )}
     </span>
+  );
+}
+
+/** The words fill with ink as you scroll, see .inked in globals.css */
+function InkedText({ text }: { text: string }) {
+  const words = text.split(/\s+/);
+  return (
+    <p className="inked">
+      {words.map((w, i) => <Fragment key={i}><span style={{ "--at": i / words.length } as React.CSSProperties}>{w}</span> </Fragment>)}
+    </p>
   );
 }
 
@@ -56,58 +65,34 @@ export default function About({ profile, projectsCount = 0 }: { profile?: Profil
   const bio = profile?.bio ?? null;
   const stats = buildStats(profile, projectsCount);
 
+  const photo = profile?.avatar_url ?? profile?.illustration_url;
+  const drawing = profile?.illustration_url ?? profile?.avatar_url;
+
+  // Pulled up into the empty foot of the hero's last clouds
   return (
-    <section id="about" className="py-20 md:py-32 bg-navy text-cream relative overflow-hidden">
-      {/* Grid line texture */}
-      <div className="absolute inset-0 opacity-[0.05] pointer-events-none">
-        <div className="w-full h-full grid-pattern-lines-light" />
-      </div>
-      <Sticker3DSpot set="about" surface="dark" className="right-6 top-14 w-24 h-24 md:right-16 md:top-20 md:w-44 md:h-44" />
-      <div className="max-w-7xl mx-auto w-full px-6 md:px-12 relative z-10">
-        {/* Heading */}
-        <AnimatedText as="h2"
-          text="ABOUT ME"
-          depth
-          className="font-display font-extrabold text-cream text-[clamp(1.6rem,5.5vw,4.5rem)] mb-4 leading-none"
-        />
-        <ScrollReveal variant="fade-up" delay={0.1}>
-          <div className="w-16 h-1.5 bg-coral rounded-full mb-12 md:mb-16" />
-        </ScrollReveal>
+    <section id="about" className="relative overflow-x-clip motion-safe:-mt-[16svh] scroll-mt-16 pt-6 md:pt-10 pb-8 md:pb-10">
+      <div className="max-w-7xl mx-auto w-full px-6 md:px-12 grid grid-cols-1 lg:grid-cols-[5fr_6fr] gap-x-16 items-center">
+        {photo && drawing && (
+          <LanyardBadge front={photo} back={drawing} name={profile?.name ?? "Muhamad Galih"} role={profile?.hero_roles?.[0] ?? "Full-Stack Engineering"} />
+        )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 md:gap-16 items-start">
-          {/* ── Stats — a colophon, not a dashboard ── */}
-          <div className="border-l-2 border-cream/20 pl-5 md:pl-7 flex flex-col">
-            {stats.map((stat, i) => (
-              <ScrollReveal key={stat.label} variant="fade-left" delay={i * 0.08}>
-                <div className="flex items-baseline gap-4 py-3 md:py-3.5 border-b border-cream/10 last:border-0">
-                  <CountUp value={stat.value} suffix={stat.suffix} />
-                  <p className="font-body text-xs md:text-sm text-cream/55 leading-snug">
-                    {stat.label}
-                  </p>
-                </div>
-              </ScrollReveal>
+        <div className="pt-12 lg:pt-20">
+          <AnimatedText as="h2"
+            text="About me"
+            className="font-display font-extrabold text-ink tracking-[-0.03em] text-[clamp(2.25rem,5vw,4rem)] leading-none"
+          />
+          <div className="font-body text-lg md:text-xl text-ink leading-relaxed mt-6 max-w-[56ch] space-y-4 text-pretty">
+            {(bio ? [bio] : [FALLBACK_BIO_1, FALLBACK_BIO_2]).map((p) => <InkedText key={p.slice(0, 24)} text={p} />)}
+          </div>
+
+          <dl className="mt-10 max-w-[34rem]">
+            {stats.map((stat) => (
+              <div key={stat.label} className="grid grid-cols-[4.5rem_1fr] items-baseline gap-4 py-3.5 border-t border-ink/12">
+                <dt className="order-2 font-body text-sm md:text-base text-muted">{stat.label}</dt>
+                <dd><CountUp value={stat.value} suffix={stat.suffix} /></dd>
+              </div>
             ))}
-          </div>
-
-          {/* ── Bio + Skills ── */}
-          <div className="flex flex-col gap-8">
-            <ScrollReveal variant="fade-left" delay={0.15}>
-              {bio ? (
-                <p className="font-body text-base md:text-lg text-cream/80 leading-relaxed">
-                  {bio}
-                </p>
-              ) : (
-                <>
-                  <p className="font-body text-base md:text-lg text-cream/80 leading-relaxed">
-                    {FALLBACK_BIO_1}
-                  </p>
-                  <p className="font-body text-base md:text-lg text-cream/80 leading-relaxed mt-4">
-                    {FALLBACK_BIO_2}
-                  </p>
-                </>
-              )}
-            </ScrollReveal>
-          </div>
+          </dl>
         </div>
       </div>
     </section>

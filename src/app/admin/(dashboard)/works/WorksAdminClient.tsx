@@ -2,16 +2,17 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { createProject, updateProject, deleteProject, createCategory, updateCategory, deleteCategory, setCategoryShowInGallery } from "@/app/actions/admin";
+import { createProject, updateProject, deleteProject, createCategory, updateCategory, deleteCategory, setCategoryShowInGallery, setCategoryTrack, setProjectFeatured } from "@/app/actions/admin";
 import { uploadFile } from "@/lib/uploadFile";
 import ColorPicker from "@/components/admin/ColorPicker";
 import IconPicker from "@/components/admin/IconPicker";
 import SkillIcon from "@/components/ui/SkillIcon";
 import type { Project, Skill, ProjectCategoryRow, Experience } from "@/types/portfolio";
 import type { JSONContent } from "@tiptap/core";
+import { TRACKS } from "@/lib/tracks";
 import RichEditor from "@/components/admin/RichEditor";
 import { descriptionToDoc } from "@/lib/projectContent";
-import { Plus, Pencil, Trash2, X, Upload, Loader2, FolderOpen, ChevronDown, Tag, Check, Image as ImageIcon, Link2 } from "lucide-react";
+import { Plus, Pencil, Trash2, X, Upload, Loader2, FolderOpen, ChevronDown, Tag, Check, Image as ImageIcon, Link2, Star } from "lucide-react";
 
 type FormMode = "add" | "edit" | null;
 
@@ -237,6 +238,16 @@ function ProjectForm({ defaultValues, skills, categories, experiences, onSubmit,
         </div>
       </Field>
 
+      <Field label="Featured" note="— tampil di beranda dan paling atas di Works">
+        <div className="relative">
+          <select name="featured" defaultValue={String(defaultValues?.featured ?? false)} className={`${inputCls} appearance-none pr-8 w-full`}>
+            <option value="false">Tidak</option>
+            <option value="true">Featured</option>
+          </select>
+          <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+        </div>
+      </Field>
+
       <div className="col-span-2">
         <ColorPicker label="Card Color" nameBg="color_class" nameText="text_color_class" defaultBg={defaultValues?.color_class ?? "bg-violet"} />
       </div>
@@ -327,7 +338,7 @@ export default function WorksAdminClient({ initialProjects, skills, initialCateg
       <div className="flex items-center justify-between mb-7">
         <div>
           <h1 className="text-xl font-bold text-slate-900 font-display">Works</h1>
-          <p className="text-slate-400 text-sm mt-0.5">{initialProjects.length} projects</p>
+          <p className="text-slate-400 text-sm mt-0.5">{initialProjects.length} projects, {initialProjects.filter((p) => p.featured).length} featured (beranda memuat 6)</p>
         </div>
         {!formMode && (
           <button onClick={openAdd} className="flex items-center gap-2 bg-violet hover:brightness-90 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition-colors">
@@ -370,6 +381,22 @@ export default function WorksAdminClient({ initialProjects, skills, initialCateg
               <div key={cat.id} className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-sm text-slate-700">
                 <span className="font-semibold">{cat.label}</span>
                 <span className="text-slate-400 text-xs ml-1">/{cat.slug}</span>
+                <select
+                  value={cat.track ?? "design"}
+                  disabled={isPending}
+                  onChange={(e) => {
+                    const track = e.target.value;
+                    startTransition(async () => {
+                      const res = await setCategoryTrack(cat.id, track);
+                      if (res?.error) setCatMsg(res.error); else { setCatMsg(""); router.refresh(); }
+                    });
+                  }}
+                  aria-label={`Tab untuk ${cat.label}`}
+                  title="Masuk tab mana di halaman Works"
+                  className="ml-1.5 text-xs text-slate-600 bg-white border border-slate-200 rounded-lg px-1.5 py-0.5 outline-none focus:border-violet"
+                >
+                  {TRACKS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+                </select>
                 <button
                   onClick={() => {
                     startTransition(async () => {
@@ -498,6 +525,18 @@ export default function WorksAdminClient({ initialProjects, skills, initialCateg
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
+                <button
+                  onClick={() => startTransition(async () => {
+                    const res = await setProjectFeatured(project.id, !project.featured);
+                    if (res?.error) alert(res.error); else router.refresh();
+                  })}
+                  disabled={isPending}
+                  aria-pressed={!!project.featured}
+                  className={`p-2 rounded-lg transition-colors hover:bg-amber-50 disabled:opacity-50 ${project.featured ? "text-amber-500" : "text-slate-300 hover:text-amber-500"}`}
+                  title={project.featured ? "Featured — klik untuk lepas" : "Jadikan featured"}
+                >
+                  <Star size={14} fill={project.featured ? "currentColor" : "none"} />
+                </button>
                 <button onClick={() => openEdit(project)} className="p-2 rounded-lg text-slate-400 hover:text-violet hover:bg-violet/10 transition-colors" title="Edit">
                   <Pencil size={14} />
                 </button>

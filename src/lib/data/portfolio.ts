@@ -5,7 +5,7 @@ import type { Skill, Experience, Education, Organization, Project, ProjectSummar
 // Everything but `content`: list pages pass these rows to client components,
 // and every project's full rich content would otherwise ride along.
 const PROJECT_SUMMARY_COLUMNS =
-  "id, slug, title, category, description, tech_stack, emoji, color_class, text_color_class, image_urls, link, links, project_date, order_index, published, created_at, experience_id";
+  "id, slug, title, category, description, tech_stack, emoji, color_class, text_color_class, image_urls, link, links, project_date, order_index, published, featured, created_at, experience_id";
 
 export async function getPublicProjects(): Promise<ProjectSummary[]> {
   try {
@@ -57,7 +57,9 @@ export async function getPublicExperiences(): Promise<Experience[]> {
       .from("projects")
       .select("id, slug, title, category, description, color_class, text_color_class, tech_stack, image_urls, emoji, links, experience_id")
       .eq("published", true)
-      .not("experience_id", "is", null);
+      .not("experience_id", "is", null)
+      .order("featured", { ascending: false })
+      .order("project_date", { ascending: false, nullsFirst: false });
 
     return data.map((exp) => ({
       ...exp,
@@ -162,18 +164,18 @@ export async function getPublicGalleryItems(): Promise<GalleryItem[]> {
         .order("order_index");
 
       derivedItems = (works ?? [])
-        .filter((w) => w.image_urls?.length > 0)
-        .map((w) => ({
-          id: w.id,
+        // The first picture is the project's cover and is already in the list of works
+        .flatMap((w) => (w.image_urls ?? []).slice(1).map((url: string, i: number) => ({
+          id: `${w.id}-${i}`,
           slug: w.slug,
           title: w.title,
           description: w.description,
           category: w.category,
-          image_urls: w.image_urls,
+          image_urls: [url],
           sort_order: w.order_index,
           published: true,
           created_at: w.created_at,
-        }));
+        })));
     }
 
     return [...derivedItems, ...(manualItems as GalleryItem[] ?? [])];

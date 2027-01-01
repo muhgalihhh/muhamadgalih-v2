@@ -1,6 +1,8 @@
 import type { JSONContent } from "@tiptap/core";
+import type { Track } from "@/lib/tracks";
+import type { Cv } from "@/lib/cvs";
 
-export type SkillCategory = "design" | "development";
+export type SkillCategory = "design" | "development" | "data";
 export type ProjectCategory = string; // dynamic — stored in project_categories table
 
 export interface ProjectCategoryRow {
@@ -9,6 +11,7 @@ export interface ProjectCategoryRow {
   label: string;
   order_index: number;
   show_in_gallery: boolean;
+  track?: Track; // missing only on the built-in fallback rows
   created_at: string;
 }
 
@@ -95,6 +98,7 @@ export interface Project {
   project_date: string | null;
   order_index: number;
   published: boolean;
+  featured?: boolean; // missing only on the built-in fallback rows
   created_at: string;
   experience_id: string | null;
   content: JSONContent | null;
@@ -168,7 +172,9 @@ export interface Profile {
   tagline: string | null;
   avatar_url: string | null;
   illustration_url: string | null;
+  /** always the first of `cvs`; read both through listCvs() */
   cv_url: string | null;
+  cvs: Cv[];
   hero_roles: string[];
   years_experience: number;
   clients_count: number;

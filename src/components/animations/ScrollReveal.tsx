@@ -44,7 +44,7 @@ export default function ScrollReveal({
       variants={variantMap[variant]}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once, margin: "-80px" }}
+      viewport={{ once, margin: "-80px 0px" }}
       transition={{
         duration: 0.6,
         ease: [0.22, 1, 0.36, 1],

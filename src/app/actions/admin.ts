@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/service";
+import { isTrack } from "@/lib/tracks";
 import { slugify, uniqueSlug, parseContent, extractContentImageUrls, cleanupUrls } from "@/lib/projectContent";
 
 // Every image URL other projects still reference — never delete those from storage.
@@ -10,6 +11,7 @@ async function projectUrlsInUse(supabase: Awaited<ReturnType<typeof createClient
   const { data } = await supabase.from("projects").select("image_urls, content").neq("id", exceptId);
   return (data ?? []).flatMap((p) => [...(p.image_urls ?? []), ...extractContentImageUrls(p.content)]);
 }
+import { listCvs, readCvs } from "@/lib/cvs";
 import type { Profile, GalleryItem, ProjectCategoryRow, ContactMessage } from "@/types/portfolio";
 
 // ── Storage cleanup helpers ──────────────────────────────────
@@ -405,12 +407,14 @@ export async function createProject(formData: FormData) {
     links:            parseProjectLinks(formData.get("links") as string),
     project_date:     (formData.get("project_date") as string) || null,
     published:        formData.get("published") === "true",
+    featured:         formData.get("featured") === "true",
     experience_id:    (formData.get("experience_id") as string) || null,
     tech_stack,
     image_urls,
   });
   revalidatePath("/admin/(dashboard)/works");
   revalidatePath("/works", "layout");
+  revalidatePath("/about");
   if (error) return { error: error.message };
   return { ok: true };
 }
@@ -446,6 +450,7 @@ export async function updateProject(id: string, formData: FormData) {
     links:            parseProjectLinks(formData.get("links") as string),
     project_date:     (formData.get("project_date") as string) || null,
     published:        formData.get("published") === "true",
+    featured:         formData.get("featured") === "true",
     experience_id:    (formData.get("experience_id") as string) || null,
     tech_stack,
     image_urls,
@@ -462,6 +467,7 @@ export async function updateProject(id: string, formData: FormData) {
   }
   revalidatePath("/admin/(dashboard)/works");
   revalidatePath("/works", "layout");
+  revalidatePath("/about");
   if (error) return { error: error.message };
   return { ok: true };
 }
@@ -480,6 +486,7 @@ export async function deleteProject(id: string) {
   }
   revalidatePath("/admin/(dashboard)/works");
   revalidatePath("/works", "layout");
+  revalidatePath("/about");
 }
 
 // ── Certificates ─────────────────────────────────────────────
@@ -558,14 +565,15 @@ export async function updateProfile(id: string, formData: FormData) {
   const newAvatar       = (formData.get("avatar_url") as string) || null;
   const newIllustration = (formData.get("illustration_url") as string) || null;
   const newMusic        = (formData.get("music_url") as string) || null;
-  const newCv           = (formData.get("cv_url") as string) || null;
+  const cvs             = readCvs(formData.get("cvs") as string);
+  if (typeof cvs === "string") return { error: cvs };
 
   const heroRolesRaw = (formData.get("hero_roles") as string) || "";
   const hero_roles = heroRolesRaw.split("\n").map((r) => r.trim()).filter(Boolean);
 
   const { data: old } = await supabase
     .from("profile")
-    .select("avatar_url, illustration_url, music_url, cv_url")
+    .select("avatar_url, illustration_url, music_url, cv_url, cvs")
     .eq("id", id)
     .single();
 
@@ -586,7 +594,8 @@ export async function updateProfile(id: string, formData: FormData) {
     tagline:            (formData.get("tagline") as string) || null,
     avatar_url:         newAvatar,
     illustration_url:   newIllustration,
-    cv_url:             newCv,
+    cv_url:             cvs[0]?.url ?? null,
+    cvs,
     hero_roles:         hero_roles.length > 0 ? hero_roles : ["Full-Stack Engineering", "UI/UX Design", "Illustration & Art", "Data Science & Analysis"],
     years_experience:   parseInt((formData.get("years_experience") as string) || "0", 10),
     clients_count:      parseInt((formData.get("clients_count") as string) || "0", 10),
@@ -598,7 +607,7 @@ export async function updateProfile(id: string, formData: FormData) {
     if (old.avatar_url       && old.avatar_url       !== newAvatar)       removed.push(old.avatar_url);
     if (old.illustration_url && old.illustration_url !== newIllustration) removed.push(old.illustration_url);
     if (old.music_url        && old.music_url        !== newMusic)        removed.push(old.music_url);
-    if (old.cv_url           && old.cv_url           !== newCv)           removed.push(old.cv_url);
+    removed.push(...listCvs(old).map((cv) => cv.url).filter((url) => !cvs.some((cv) => cv.url === url)));
     await deleteStorageFiles(removed);
   }
   revalidatePath("/admin/(dashboard)/contact");
@@ -692,6 +701,27 @@ export async function updateCategory(id: string, label: string) {
   const { error } = await supabase.from("project_categories").update({ label: trimmed }).eq("id", id);
   revalidatePath("/admin/(dashboard)/works");
   revalidatePath("/works");
+  if (error) return { error: error.message };
+  return { ok: true };
+}
+
+export async function setCategoryTrack(id: string, track: string) {
+  if (!isTrack(track)) return { error: "Track tidak dikenal." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("project_categories").update({ track }).eq("id", id);
+  revalidatePath("/admin/(dashboard)/works");
+  revalidatePath("/works", "layout");
+  revalidatePath("/about");
+  if (error) return { error: error.message };
+  return { ok: true };
+}
+
+export async function setProjectFeatured(id: string, featured: boolean) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("projects").update({ featured }).eq("id", id);
+  revalidatePath("/admin/(dashboard)/works");
+  revalidatePath("/works", "layout");
+  revalidatePath("/about");
   if (error) return { error: error.message };
   return { ok: true };
 }

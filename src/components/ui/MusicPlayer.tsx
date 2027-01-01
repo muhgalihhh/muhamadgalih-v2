@@ -85,7 +85,7 @@ export default function MusicPlayer({ musicUrl, songTitle, alias }: MusicPlayerP
   // Desktop only: on phones the floating button sat on top of CTAs and cards.
   return (
     <div className="fixed bottom-8 right-8 z-[300] hidden md:flex flex-col items-end gap-2">
-      <audio ref={audioRef} loop preload="metadata">
+      <audio ref={audioRef} loop preload="none">
         {audioUrl && <source src={audioUrl} type={audioMimeType(audioUrl)} />}
       </audio>
 
@@ -97,42 +97,42 @@ export default function MusicPlayer({ musicUrl, songTitle, alias }: MusicPlayerP
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.92 }}
             transition={{ type: "spring", stiffness: 280, damping: 24 }}
-            className="cartoon-border bg-navy text-cream rounded-2xl p-4 w-56"
+            className="cartoon-border bg-cream text-ink rounded-2xl p-4 w-64 shadow-[0_8px_30px_rgb(27_31_75/.16)]"
           >
             {/* Header row: now playing + close button */}
             <div className="flex items-center gap-3 mb-3">
               {/* Animated vinyl */}
               <motion.div
-                className="w-10 h-10 rounded-full bg-gradient-to-br from-violet to-coral cartoon-border-sm flex items-center justify-center shrink-0"
+                className="w-10 h-10 rounded-full bg-[repeating-radial-gradient(#1B1F4B_0_2px,#2B2E72_2px_4px)] flex items-center justify-center shrink-0"
                 animate={{ rotate: isPlaying ? 360 : 0 }}
                 transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
               >
-                <div className="w-3 h-3 rounded-full bg-navy" />
+                <div className="w-3.5 h-3.5 rounded-full bg-yellow" />
               </motion.div>
               <div className="min-w-0 flex-1">
-                <p className="font-display font-bold text-xs truncate">{displayTitle}</p>
-                <p className="font-body text-[10px] text-cream/50">{[alias, "vibes"].filter(Boolean).join(" · ")}</p>
+                <p className="font-display font-bold text-sm truncate">{displayTitle}</p>
+                {alias && <p className="font-body text-xs text-muted">Picked by {alias}</p>}
               </div>
               <button
                 onClick={() => setExpanded(false)}
-                className="w-6 h-6 rounded-full bg-cream/10 hover:bg-cream/20 flex items-center justify-center shrink-0 transition-colors"
+                className="w-8 h-8 rounded-full hover:bg-ink/10 flex items-center justify-center shrink-0 transition-colors"
                 aria-label="Close player"
               >
-                <X size={12} />
+                <X size={16} />
               </button>
             </div>
 
             {/* Progress bar */}
             <div
-              className="w-full h-1.5 bg-cream/20 rounded-full cursor-pointer mb-1.5 relative overflow-hidden"
+              className="w-full h-1.5 bg-ink/12 rounded-full cursor-pointer mb-1.5 relative overflow-hidden"
               onClick={seek}
             >
               <motion.div
-                className="absolute left-0 top-0 h-full bg-coral rounded-full"
+                className="absolute left-0 top-0 h-full bg-yellow rounded-full"
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <div className="flex justify-between font-body text-[10px] text-cream/40">
+            <div className="flex justify-between font-body text-xs text-muted tabular-nums">
               <span>{audioRef.current ? fmt(audioRef.current.currentTime) : "0:00"}</span>
               <span>{fmt(duration)}</span>
             </div>

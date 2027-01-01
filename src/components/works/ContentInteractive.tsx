@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Check, Copy, X } from "lucide-react";
+import { useState } from "react";
+import { AnimatePresence } from "framer-motion";
+import { Check, Copy } from "lucide-react";
+import { Lightbox } from "@/components/ui/Modal";
 
 export function CopyCodeButton({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
@@ -25,17 +26,6 @@ export function CopyCodeButton({ code }: { code: string }) {
 export function ZoomImage({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [open]);
-
   return (
     <>
       <button
@@ -47,27 +37,7 @@ export function ZoomImage({ src, alt, className = "" }: { src: string; alt: stri
         <img src={src} alt={alt} loading="lazy" className="w-full h-auto transition-transform duration-500 group-hover:scale-105" />
       </button>
       <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setOpen(false)}
-            className="fixed inset-0 z-[600] bg-ink/80 backdrop-blur-sm flex items-center justify-center p-4 md:p-10 cursor-zoom-out"
-          >
-            <button type="button" aria-label="Close" className="absolute top-4 right-4 w-9 h-9 rounded-full bg-cream text-ink flex items-center justify-center">
-              <X size={16} />
-            </button>
-            <motion.img
-              initial={{ scale: 0.92 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.92 }}
-              src={src}
-              alt={alt}
-              className="max-w-full max-h-full object-contain rounded-xl"
-            />
-          </motion.div>
-        )}
+        {open && <Lightbox src={src} alt={alt} onClose={() => setOpen(false)} />}
       </AnimatePresence>
     </>
   );

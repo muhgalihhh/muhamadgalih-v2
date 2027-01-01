@@ -2,21 +2,24 @@
 
 @theme {
   /* ── Colors ── */
-  --color-cream:  #FFFEF0;
-  --color-navy:   #120E2D;
+  --color-cream:  #FFFFFF;
+  --color-navy:   #1B1F4B;
   --color-coral:  #FF5757;
   --color-yellow: #FFD166;
   --color-mint:   #06D6A0;
   --color-violet: #845EF7;
   --color-sky:    #4CC9F0;
   --color-pink:   #FF6B9D;
-  --color-ink:    #0D0B1E;
-  --color-muted:  #6B6B8A;
+  --color-ink:    #1B1F4B;
+  --color-muted:  #5D6187;
 
   /* ── Typography ── */
-  --font-display: var(--font-syne);
+  --font-display: var(--font-gabarito);
   --font-body:    var(--font-jakarta);
 }
+
+/* Phones held sideways */
+@custom-variant short (@media (max-height: 520px) and (orientation: landscape));
 
 /* ── Dark mode overrides ── */
 /* Only override ink/muted — cream must stay light so text-cream stays readable on dark sections */
@@ -27,10 +30,10 @@
 
 /* Darken bg-cream surfaces directly (not via variable, to preserve text-cream) */
 .dark body {
-  background-color: #0F0E17;
+  background-color: #11132E;
 }
 .dark .bg-cream {
-  background-color: #0F0E17;
+  background-color: #11132E;
 }
 
 /* Bright cards: restore dark ink so text-ink stays readable on light backgrounds */
@@ -38,7 +41,7 @@
 .dark .bg-mint,
 .dark .bg-sky,
 .dark .bg-pink {
-  --color-ink: #0D0B1E;
+  --color-ink: #1B1F4B;
   --color-muted: #3D3B52;
 }
 
@@ -48,48 +51,10 @@
    light), which breaks dark cards. Pin the tokens to their light-mode constants
    within the card scope so every PALETTE bg/text pairing renders as intended. */
 .card-surface {
-  --color-ink:   #0D0B1E;
-  --color-cream: #FFFEF0;
+  --color-ink:   #1B1F4B;
+  --color-cream: #FFFFFF;
   --color-muted: #3D3B52;
 }
-
-/* ── Hero name accent — same offset-shadow language as .cartoon-border ── */
-.hero-name-accent {
-  color: var(--color-yellow);
-  -webkit-text-stroke: 2px var(--color-ink);
-  paint-order: stroke fill;
-  text-shadow: 4px 4px 0 var(--color-ink);
-}
-@media (min-width: 1024px) {
-  .hero-name-accent {
-    -webkit-text-stroke: 3px var(--color-ink);
-    text-shadow: 7px 7px 0 var(--color-ink);
-  }
-}
-.dark .hero-name-accent {
-  text-shadow: 4px 4px 0 rgba(240, 239, 255, 0.35);
-}
-@media (min-width: 1024px) {
-  .dark .hero-name-accent {
-    text-shadow: 7px 7px 0 rgba(240, 239, 255, 0.35);
-  }
-}
-
-/* ── Extruded 3D block letters for headings (AnimatedText `depth`) ──
-   The extruded side is the text colour faded into the section background: one tone, no new colour. */
-.text-3d {
-  --surface: var(--color-cream);
-  --depth: color-mix(in srgb, currentColor 30%, var(--surface));
-  text-shadow:
-    0.016em 0.016em 0 var(--depth),
-    0.032em 0.032em 0 var(--depth),
-    0.048em 0.048em 0 var(--depth),
-    0.064em 0.064em 0 var(--depth),
-    0.08em 0.08em 0 var(--depth);
-}
-.dark .text-3d   { --surface: #0F0E17; }
-.bg-navy .text-3d   { --surface: var(--color-navy); }
-.bg-yellow .text-3d { --surface: var(--color-yellow); }
 
 /* ── Base reset ── */
 *,
@@ -104,31 +69,19 @@ html {
   max-width: 100%;
 }
 
+/* The page stays put behind an open dialog */
+html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
+
 body {
   background-color: var(--color-cream);
   color: var(--color-ink);
   font-family: var(--font-jakarta), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip; /* not hidden: that would make body a scroll container and break sticky */
   max-width: 100%;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
-
-/* Hide default cursor when custom cursor is active */
-.cursor-custom,
-.cursor-custom * {
-  cursor: none !important;
-}
-/* …except where people type: they need the I-beam to place the caret */
-.cursor-custom input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
-.cursor-custom textarea,
-.cursor-custom [contenteditable="true"] {
-  cursor: text !important;
-}
-
-/* Splash already shown this session (set by the head script in app/layout.tsx) */
-.splash-seen [data-splash] { display: none; }
 
 /* ── Scrollbar ── */
 ::-webkit-scrollbar {
@@ -138,45 +91,38 @@ body {
   background: var(--color-cream);
 }
 .dark ::-webkit-scrollbar-track {
-  background: #0F0E17;
+  background: #11132E;
 }
 ::-webkit-scrollbar-thumb {
   background: #845EF7;
   border-radius: 9999px;
 }
 
-/* ── Cartoon border utilities ── */
-.cartoon-border {
-  border: 2px solid var(--color-ink);
-  box-shadow: 4px 4px 0px 0px var(--color-ink);
-}
-
-.cartoon-border-sm {
-  border: 2px solid var(--color-ink);
-  box-shadow: 2px 2px 0px 0px var(--color-ink);
-}
-
+/* ── Hairline borders ── */
+.cartoon-border,
+.cartoon-border-sm,
 .cartoon-border-lg {
-  border: 2px solid var(--color-ink);
-  box-shadow: 6px 6px 0px 0px var(--color-ink);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent);
 }
-
-/* Light variant for dark backgrounds */
 .cartoon-border-light {
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 4px 4px 0px 0px rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
-/* In dark mode, cartoon borders use softer shadow */
-.dark .cartoon-border {
-  box-shadow: 4px 4px 0px 0px rgba(240, 239, 255, 0.4);
+/* ── Moves with the scroll, not with a clock. A browser without scroll timelines shows the end state. ── */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* a picture stands up as it comes in from below */
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; transform-origin: 50% 100%; }
+    /* words fill with ink, one after the other: --at runs from 0 to 1 */
+    .inked { view-timeline: --inked; }
+    .inked > span { animation: ink linear both; animation-timeline: --inked; animation-range: cover calc(14% + var(--at) * 26%) cover calc(22% + var(--at) * 26%); }
+    /* small things pop up in a row: --at counts 0, 1, 2 … */
+    .pop { animation: pop linear both; animation-timeline: view(); animation-range: entry calc(20% + var(--at) * 25%) cover calc(14% + var(--at) * 2%); }
+  }
 }
-.dark .cartoon-border-sm {
-  box-shadow: 2px 2px 0px 0px rgba(240, 239, 255, 0.4);
-}
-.dark .cartoon-border-lg {
-  box-shadow: 6px 6px 0px 0px rgba(240, 239, 255, 0.4);
-}
+@keyframes rise { from { transform: perspective(1100px) translateY(70px) rotateX(-24deg) scale(.9); } }
+@keyframes ink { from { opacity: .16; } }
+@keyframes pop { from { opacity: 0; transform: translateY(26px) scale(.6); } }
 
 /* ── Admin dashboard signature squiggle ── */
 .admin-squiggle path {
@@ -198,21 +144,6 @@ body {
   }
 }
 
-/* ── Grid line pattern (graph paper / architectural) ── */
-.grid-pattern-lines {
-  background-image:
-    linear-gradient(to right, var(--color-ink) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-ink) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-/* Light variant for dark backgrounds */
-.grid-pattern-lines-light {
-  background-image:
-    linear-gradient(to right, rgba(255, 254, 240, 0.85) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 254, 240, 0.85) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
 /* Hide scrollbar but keep scrollable */
 .scrollbar-hide {
   -ms-overflow-style: none;
@@ -227,7 +158,7 @@ body {
 .dark input:not([type="checkbox"]):not([type="radio"]),
 .dark textarea,
 .dark select {
-  background-color: #1a1828;
+  background-color: #191C40;
   color: var(--color-ink);
 }
 .dark input::placeholder,
@@ -238,31 +169,7 @@ body {
 
 /* Navbar backdrop in dark mode */
 .dark .bg-cream\/90 {
-  background-color: rgba(15, 14, 23, 0.92) !important;
-}
-
-/* ── Marquee animations ── */
-@keyframes marquee-left {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-@keyframes marquee-right {
-  from { transform: translateX(-50%); }
-  to   { transform: translateX(0); }
-}
-
-.animate-marquee-left {
-  animation: marquee-left 28s linear infinite;
-}
-.animate-marquee-right {
-  animation: marquee-right 22s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee-left,
-  .animate-marquee-right {
-    animation-play-state: paused;
-  }
+  background-color: rgba(17, 19, 46, 0.92) !important;
 }
 
 /* ── Project detail content (public) ───────────────────────── */
@@ -282,7 +189,7 @@ body {
 .project-content th,
 .project-content td { @apply border border-ink/20 px-3 py-2 text-left align-top; }
 .project-content th { @apply bg-yellow text-ink font-semibold; }
-.dark .project-content th { --color-ink: #0D0B1E; } /* same contrast fix as .dark .bg-yellow */
+.dark .project-content th { --color-ink: #1B1F4B; } /* same contrast fix as .dark .bg-yellow */
 .project-content th p,
 .project-content td p { @apply m-0; }
 .project-content .shiki { @apply m-0 p-4 text-sm leading-relaxed overflow-x-auto; }
@@ -320,3 +227,27 @@ body {
 .rich-editor .hljs-comment { color: #7f88b0; font-style: italic; }
 .rich-editor .hljs-title, .rich-editor .hljs-function, .rich-editor .hljs-name { color: #82aaff; }
 .rich-editor .hljs-variable, .rich-editor .hljs-params, .rich-editor .hljs-tag { color: #f07178; }
+
+/* ── Cursor: a small cloud, and his hand on everything you can click (drawn by tools/cursor/draw.mjs) ──
+   Real browser cursors, so they never lag behind the mouse. components/ui/Cursor.tsx turns them on (not in the admin). */
+@media (forced-colors: none) {
+  [data-cursor] {
+    --cursor-arrow: image-set(url("/cursor/arrow.png") 1x, url("/cursor/arrow@2x.png") 2x) 3 3, auto;
+    --cursor-press: image-set(url("/cursor/press.png") 1x, url("/cursor/press@2x.png") 2x) 3 3, auto;
+    --cursor-nap: image-set(url("/cursor/nap.png") 1x, url("/cursor/nap@2x.png") 2x) 3 3, auto;
+    --cursor-hand: image-set(url("/cursor/hand.png") 1x, url("/cursor/hand@2x.png") 2x) 12 2, pointer;
+    --cursor-tap: image-set(url("/cursor/tap.png") 1x, url("/cursor/tap@2x.png") 2x) 12 2, pointer;
+    --cursor-grab: image-set(url("/cursor/grab.png") 1x, url("/cursor/grab@2x.png") 2x) 16 16, grab;
+    --cursor-grabbing: image-set(url("/cursor/grabbing.png") 1x, url("/cursor/grabbing@2x.png") 2x) 16 16, grabbing;
+    --cursor-zoom-in: image-set(url("/cursor/zoom-in.png") 1x, url("/cursor/zoom-in@2x.png") 2x) 13 13, zoom-in;
+    --cursor-zoom-out: image-set(url("/cursor/zoom-out.png") 1x, url("/cursor/zoom-out@2x.png") 2x) 13 13, zoom-out;
+    cursor: var(--cursor-arrow);
+  }
+  [data-cursor="asleep"] { cursor: var(--cursor-nap); }
+  [data-cursor]:active { cursor: var(--cursor-press); }
+  [data-cursor] :is(:disabled, .cursor-default) { cursor: inherit; }
+  [data-cursor] :is(a[href], button, summary, select, label, .cursor-pointer):not(:disabled) { cursor: var(--cursor-hand); }
+  [data-cursor] :is(a[href], button, summary, select, label, .cursor-pointer):not(:disabled):active { cursor: var(--cursor-tap); }
+  [data-cursor] .cursor-zoom-in { cursor: var(--cursor-zoom-in) !important; }
+  [data-cursor] .cursor-zoom-out { cursor: var(--cursor-zoom-out) !important; }
+}

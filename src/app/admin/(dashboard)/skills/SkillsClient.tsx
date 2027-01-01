@@ -63,6 +63,7 @@ function SkillForm({ defaultValues, onSubmit, onCancel, isPending }: {
           <select name="category" defaultValue={defaultValues?.category ?? "development"} className={`${inputCls} appearance-none pr-8 w-full`}>
             <option value="development">Development</option>
             <option value="design">Design</option>
+            <option value="data">Data</option>
           </select>
           <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
         </div>
@@ -143,6 +144,7 @@ export default function SkillsClient({ initialSkills }: { initialSkills: Skill[]
 
   const dev    = initialSkills.filter((s) => s.category === "development");
   const design = initialSkills.filter((s) => s.category === "design");
+  const data   = initialSkills.filter((s) => s.category === "data");
 
   return (
     <div className="p-6 lg:p-8">
@@ -188,7 +190,7 @@ export default function SkillsClient({ initialSkills }: { initialSkills: Skill[]
         </div>
       ) : (
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm divide-y divide-slate-100">
-          {[{ label: "Development", items: dev }, { label: "Design", items: design }].map(({ label, items }) =>
+          {[{ label: "Development", items: dev }, { label: "Design", items: design }, { label: "Data", items: data }].map(({ label, items }) =>
             items.length === 0 ? null : (
               <div key={label} className="px-6 py-5">
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-400 mb-4">{label}</p>

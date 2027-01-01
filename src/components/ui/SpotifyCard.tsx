@@ -17,9 +17,9 @@ export default function SpotifyCard({ embedUrl, className = "", height = 152 }: 
       transition={{ type: "spring", stiffness: 260, damping: 22 }}
       className={`card-surface cartoon-border rounded-2xl overflow-hidden bg-ink ${className}`}
     >
-      <div className="flex items-center gap-2 px-4 py-2.5 bg-ink border-b-2 border-cream/10">
+      <div className="flex items-center gap-2 px-4 py-2.5 bg-ink border-b border-cream/10">
         <Music size={13} className="text-cream/50" />
-        <span className="font-body text-[11px] text-cream/50 font-semibold tracking-wider uppercase">
+        <span className="font-body text-sm text-cream/70 font-semibold">
           Now listening
         </span>
       </div>

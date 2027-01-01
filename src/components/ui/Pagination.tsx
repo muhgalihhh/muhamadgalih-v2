@@ -24,10 +24,9 @@ type Props = {
   onChange: (page: number) => void;
   /** id of the list's container; brought back into view on page change (give it a scroll-mt-* for the navbar) */
   scrollTargetId: string;
-  onDark?: boolean;
 };
 
-export default function Pagination({ page, pageCount, onChange, scrollTargetId, onDark }: Props) {
+export default function Pagination({ page, pageCount, onChange, scrollTargetId }: Props) {
   if (pageCount <= 1) return null;
 
   const go = (n: number) => {
@@ -35,11 +34,9 @@ export default function Pagination({ page, pageCount, onChange, scrollTargetId, 
     document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const base = `w-10 h-10 rounded-full font-body font-semibold text-sm inline-flex items-center justify-center transition-all disabled:opacity-30 disabled:pointer-events-none ${
-    onDark ? "cartoon-border-light text-cream" : "cartoon-border text-ink"
-  }`;
-  const idle = onDark ? "hover:bg-cream/10" : "hover:bg-yellow";
-  const current = onDark ? "bg-yellow !text-ink" : "bg-navy !text-cream";
+  const base = "w-10 h-10 rounded-full font-body font-semibold text-sm inline-flex items-center justify-center transition-all disabled:opacity-30 disabled:pointer-events-none cartoon-border text-ink";
+  const idle = "hover:bg-yellow";
+  const current = "bg-navy !text-cream";
 
   return (
     <nav aria-label="Pagination" className="flex items-center justify-center gap-2 mt-10 md:mt-12">
