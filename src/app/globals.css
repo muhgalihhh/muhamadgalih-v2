@@ -12,6 +12,7 @@
   --color-pink:   #FF6B9D;
   --color-ink:    #1B1F4B;
   --color-muted:  #5D6187;
+  --color-glass:  #FFFFFF;
 
   /* ── Typography ── */
   --font-display: var(--font-gabarito);
@@ -21,11 +22,27 @@
 /* Phones held sideways */
 @custom-variant short (@media (max-height: 520px) and (orientation: landscape));
 
+/* ── From day to night ──
+   One dissolve for the whole site: whatever touches the sky takes --dusk, the same as the clouds (Sky.module.css),
+   or a seam shows between them. Ink and glass cross over quickly in the middle of it, when the page is half dark:
+   any earlier or later, and the text would be unreadable for a while. */
+@property --color-ink   { syntax: "<color>"; inherits: true; initial-value: #1B1F4B; }
+@property --color-muted { syntax: "<color>"; inherits: true; initial-value: #5D6187; }
+@property --color-glass { syntax: "<color>"; inherits: true; initial-value: #FFFFFF; }
+:root {
+  --dusk: 1.6s cubic-bezier(.6, 0, .25, 1);
+  --noon-to-midnight: .2s linear .61s;
+  transition: --color-ink var(--noon-to-midnight), --color-muted var(--noon-to-midnight), --color-glass var(--noon-to-midnight);
+}
+.bg-cream { transition: background-color var(--dusk); }
+@media (prefers-reduced-motion: reduce) { :root { --dusk: 0s; --noon-to-midnight: 0s; } }
+
 /* ── Dark mode overrides ── */
 /* Only override ink/muted — cream must stay light so text-cream stays readable on dark sections */
 .dark {
   --color-ink:   #F0EFFF;
   --color-muted: #9997B3;
+  --color-glass: #1B1F4B;
 }
 
 /* Darken bg-cream surfaces directly (not via variable, to preserve text-cream) */
@@ -36,11 +53,11 @@
   background-color: #11132E;
 }
 
-/* Bright cards: restore dark ink so text-ink stays readable on light backgrounds */
-.dark .bg-yellow,
-.dark .bg-mint,
-.dark .bg-sky,
-.dark .bg-pink {
+/* Bright cards: always dark ink, so text-ink stays readable on light backgrounds */
+.bg-yellow,
+.bg-mint,
+.bg-sky,
+.bg-pink {
   --color-ink: #1B1F4B;
   --color-muted: #3D3B52;
 }
@@ -80,7 +97,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip; /* not hidden: that would make body a scroll container and break sticky */
   max-width: 100%;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color var(--dusk);
 }
 
 /* ── Scrollbar ── */
@@ -155,6 +172,7 @@ body {
 
 /* ── Dark mode — form elements ── */
 /* Input & textarea backgrounds adapt to dark surface */
+input, textarea, select { transition: background-color var(--dusk), border-color .15s, box-shadow .15s; }
 .dark input:not([type="checkbox"]):not([type="radio"]),
 .dark textarea,
 .dark select {
@@ -189,7 +207,7 @@ body {
 .project-content th,
 .project-content td { @apply border border-ink/20 px-3 py-2 text-left align-top; }
 .project-content th { @apply bg-yellow text-ink font-semibold; }
-.dark .project-content th { --color-ink: #1B1F4B; } /* same contrast fix as .dark .bg-yellow */
+.project-content th { --color-ink: #1B1F4B; } /* same contrast fix as .bg-yellow */
 .project-content th p,
 .project-content td p { @apply m-0; }
 .project-content .shiki { @apply m-0 p-4 text-sm leading-relaxed overflow-x-auto; }

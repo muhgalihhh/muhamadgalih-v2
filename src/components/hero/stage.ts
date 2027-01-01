@@ -12,7 +12,8 @@ export type StageInput = {
   /** pointer relative to him, -1 → 1, y up */
   px: number;
   py: number;
-  dark: boolean;
+  /** 0 = day, 1 = night */
+  night: number;
   /** prefers-reduced-motion: he stands there and says hi, nothing moves on its own */
   still: boolean;
 };
@@ -102,8 +103,8 @@ export async function createStage(canvas: HTMLCanvasElement, url: string, name: 
   gl.setSize(1, 1, false);
   gl.render(scene, camera);
 
-  const input: StageInput = { scroll: 0, px: 0, py: 0, dark: false, still: false };
-  let width = 1, height = 1, time = act.begin, night = -1, blinkAt = time + 3, first = true;
+  const input: StageInput = { scroll: 0, px: 0, py: 0, night: 0, still: false };
+  let width = 1, height = 1, time = act.begin, blinkAt = time + 3, first = true;
   const look = { x: 0, y: 0 };
   const face: Face = { ...FACES.neutral };
   const cast: Cast = {
@@ -113,10 +114,9 @@ export async function createStage(canvas: HTMLCanvasElement, url: string, name: 
   const { cur, wind } = cast;
 
   const frame = (rawDt: number) => {
-    const dt = first ? 0 : Math.min(rawDt, .05), { still } = input;
+    const dt = first ? 0 : Math.min(rawDt, .05), { still, night } = input;
     if (!still) time += dt;
     const ease = (from: number, to: number, speed: number) => (first || still ? to : damp(from, to, speed, dt));
-    night = ease(night, input.dark ? 1 : 0, 2.6);
 
     // ── the act ──
     Object.assign(cast, { t: time, dt, p: still ? 0 : ease(cast.p, input.scroll, 7), still, hold: {} });

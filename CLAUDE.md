@@ -46,7 +46,7 @@ npm test       # node --test unit tests (src/lib/*.test.ts)
 - Gabarito for headings, Plus Jakarta Sans for text. Sentence case everywhere; no all-caps labels, no small label above a heading.
 
 **The sky** (`src/components/hero/Sky.tsx`, `Sky.module.css`):
-- Day and night are one animated CSS number, `--night` (0 → 1), set by the `.time` class. New sky elements should read it instead of using `dark:`.
+- Day and night are one animated CSS number, `--night` (0 → 1), set by the `.time` class. New sky elements should read it instead of using `dark:`. Everything that touches the sky changes at the same pace, `--dusk` in `globals.css` (page, `bg-cream`, fields, and the 3D character, who reads `--night`), otherwise a seam shows between the clouds and the page. Ink and glass (`--color-ink`, `--color-muted`, `--color-glass`) cross over quickly in the middle of it.
 - Home has the full parallax hero with the 3D character. Every other page starts with `PageHeader` (`src/components/ui/PageHeader.tsx`): the same sky, short, with the character doing something that fits the page (`PageCharacter`).
 - Every page ends with the same `Footer`: the page hangs into a sunset as a ceiling of clouds, with the invitation (`sections/Contact.tsx`) in it.
 - Cloud banks that touch the page use the `low` drawing: its lower edge is empty, so it needs no fade.

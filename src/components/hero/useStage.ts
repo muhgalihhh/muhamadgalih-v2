@@ -9,6 +9,9 @@ import type { Stage } from "./stage";
 /** Software rendering would freeze the page, so it counts as "no WebGL" */
 export const hasWebGL = () => !!document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
 
+/** The time of day in the sky around him, so that he changes together with it */
+const nightAt = (el: Element) => Number(getComputedStyle(el).getPropertyValue("--night"));
+
 type Options = {
   act: ActName;
   /** reduced motion: draw one moment only */
@@ -29,14 +32,17 @@ export function useStage(canvas: RefObject<HTMLCanvasElement | null>, options: O
   const { act, still, lazy, off } = options;
 
   // Newest values for the loop, without restarting it
-  const live = useRef({ ...options, dark });
+  const live = useRef(options);
+  useEffect(() => { live.current = options; });
+
   useEffect(() => {
-    live.current = { ...options, dark };
     const st = stage.current;
-    if (!st || (st.input.dark === dark && st.input.still === still)) return;
-    Object.assign(st.input, { dark, still });
-    if (still) st.frame(0.016);
-  });
+    if (!st) return;
+    st.input.still = still;
+    if (!still) return; // the loop sees the rest by itself
+    st.input.night = nightAt(canvas.current!);
+    st.frame(0.016);
+  }, [canvas, dark, still]);
 
   useEffect(() => {
     if (off) return;
@@ -55,6 +61,7 @@ export function useStage(canvas: RefObject<HTMLCanvasElement | null>, options: O
       // Weak GPU: after about a second of slow frames, trade sharpness for speed
       slow = dt > 0.026 ? slow + 1 : Math.max(0, slow - 1);
       if (slow > 45 && dpr > 1) { dpr = 1; slow = 0; size(); }
+      st.input.night = nightAt(el);
       live.current.before?.(st);
       st.frame(dt);
       live.current.after?.(st);
@@ -83,7 +90,7 @@ export function useStage(canvas: RefObject<HTMLCanvasElement | null>, options: O
           if (!st) return;
           if (gone) return st.dispose();
           stage.current = st;
-          Object.assign(st.input, { dark: live.current.dark, still: live.current.still });
+          st.input.still = live.current.still;
           size();
           seen.observe(el);
           sized.observe(el);

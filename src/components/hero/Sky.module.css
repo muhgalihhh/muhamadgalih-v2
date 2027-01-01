@@ -2,7 +2,7 @@
    the sky can pass through dusk and the moon can rise, and a second click just turns it around. */
 @property --night { syntax: "<number>"; inherits: true; initial-value: 0; }
 
-.time { --night: 0; transition: --night 1.6s cubic-bezier(.6, 0, .25, 1); }
+.time { --night: 0; transition: --night var(--dusk); } /* --dusk: globals.css */
 :global(.dark) .time { --night: 1; }
 
 .sky { position: absolute; inset: 0; background: linear-gradient(#3FA9EF, #7CCBF8 78%); }
@@ -21,7 +21,7 @@
 .moon { transform: rotate(calc(var(--m) - 150deg)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * var(--m) - 12deg)) scale(.82); }
 
 /* The theme button is the same sky, seen through a porthole */
-.porthole { transition: --night 1.6s cubic-bezier(.6, 0, .25, 1), scale .2s; position: relative; overflow: hidden; border-radius: 999px; background: linear-gradient(#3FA9EF, #A5DCFB); }
+.porthole { transition: --night var(--dusk), scale .2s; position: relative; overflow: hidden; border-radius: 999px; background: linear-gradient(#3FA9EF, #A5DCFB); }
 .porthole::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#12143F, #3A3E8F); opacity: var(--night); }
 .orbit { position: absolute; left: 50%; top: 150%; transform: rotate(calc(var(--night) * 180deg)); }
 .orbit img { position: absolute; width: 1.9rem; height: 1.9rem; margin: -.95rem; max-width: none; transform: translateY(-2.5rem); }
