@@ -27,6 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const site = [name, profile?.alias].filter(Boolean).join(" · ");
   return {
     metadataBase: new URL(SITE_URL),
+    alternates: { canonical: "./" }, // every page names its own address
     title: { default: site, template: `%s · ${site}` },
     description: `Portfolio of ${name}: Full-Stack Engineer, UI/UX Designer, Illustrator, and Data Scientist based in Indonesia.`,
     openGraph: { type: "website", siteName: site },

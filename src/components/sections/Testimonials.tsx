@@ -151,11 +151,10 @@ export default function TestimonialsSection({
   const handleGoogleSignIn = async () => {
     setSigningIn(true);
     const supabase = createClient();
-    const base = process.env.NEXT_PUBLIC_SITE_URL ?? window.location.origin;
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${base}/auth/callback?next=/?testimonial=open`,
+        redirectTo: `${window.location.origin}/auth/callback?next=/?testimonial=open`,
       },
     });
   };

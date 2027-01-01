@@ -1,5 +1,2 @@
-// Absolute origin for metadata, sitemap and robots. On Vercel the production
-// domain is provided automatically; NEXT_PUBLIC_SITE_URL wins when set.
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+// The address search engines and link previews should know. The vercel.app address shows the same site.
+export const SITE_URL = "https://www.muhgalihhh.codes";

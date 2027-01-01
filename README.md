@@ -18,7 +18,6 @@ Buat `.env.local` di root project:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key>
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
 # Wajib untuk admin CMS (bypass RLS) — jangan pernah expose ke client
 SUPABASE_SERVICE_ROLE_KEY=<service_role key>
@@ -35,7 +34,7 @@ Jalankan file di `supabase/migrations/` **berurutan** lewat Supabase Dashboard �
 
 - Sebelum menjalankan `003_create_admin_user.sql`, ganti email & password admin di dalamnya.
 - Kalau project ref berbeda, update hostname Supabase di `images.remotePatterns` pada `next.config.ts`.
-- Login Google untuk testimoni: aktifkan provider Google di Supabase → Authentication → Providers, dan tambahkan `<NEXT_PUBLIC_SITE_URL>/auth/callback` ke Redirect URLs.
+- Login Google untuk testimoni: aktifkan provider Google di Supabase → Authentication → Providers, dan tambahkan `<alamat situs>/**` ke Redirect URLs, untuk setiap alamat yang dipakai (domain sendiri, vercel.app, localhost).
 
 ## Menjalankan
 
@@ -51,4 +50,4 @@ npm run lint
 
 ## Deploy
 
-Vercel. Set environment variables yang sama seperti `.env.local` di project settings, dengan `NEXT_PUBLIC_SITE_URL` diisi domain produksi.
+Vercel. Set environment variables yang sama seperti `.env.local` di project settings. Alamat utama situs (untuk Google dan preview link) ada di `src/lib/siteUrl.ts`.
