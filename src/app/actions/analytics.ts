@@ -2,6 +2,7 @@
 
 import { headers, cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { countPlaces, readPlace } from "@/lib/place";
 
 const KNOWN_REFERRERS: Array<{ match: string; source: string }> = [
   { match: "google.", source: "google" },
@@ -54,6 +55,7 @@ export async function recordPageview(path: string, referrer: string | null) {
       path,
       referrer_source: referrerSource,
       session_id: sessionId,
+      ...readPlace(headerList),
     });
   } catch {
     // Analytics must never break the visitor's page
@@ -67,6 +69,7 @@ export interface AnalyticsSummary {
   dailySeries: { date: string; count: number }[];
   topPages: { path: string; count: number }[];
   topReferrers: { source: string; count: number }[];
+  topPlaces: { place: string; count: number }[];
 }
 
 export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
@@ -75,7 +78,7 @@ export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
 
   const { data: rows } = await supabase
     .from("analytics_pageviews")
-    .select("path, referrer_source, session_id, created_at")
+    .select("path, referrer_source, session_id, created_at, country, city")
     .gte("created_at", since)
     .order("created_at", { ascending: true });
 
@@ -118,5 +121,6 @@ export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
       .map(([source, count]) => ({ source, count }))
       .sort((a, b) => b.count - a.count)
       .slice(0, 5),
+    topPlaces: countPlaces(pageviews).slice(0, 10),
   };
 }

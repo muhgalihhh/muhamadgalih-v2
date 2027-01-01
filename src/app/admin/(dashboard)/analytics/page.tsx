@@ -95,39 +95,36 @@ export default async function AnalyticsAdminPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-          <h2 className="font-semibold text-slate-900 mb-4">Top Pages</h2>
-          {summary.topPages.length === 0 ? (
-            <p className="text-sm text-slate-400">No data yet.</p>
-          ) : (
-            <div className="divide-y divide-slate-100">
-              {summary.topPages.map((p) => (
-                <div key={p.path} className="flex items-center justify-between py-2.5 text-sm">
-                  <span className="text-slate-700 truncate">{p.path}</span>
-                  <span className="text-slate-500 font-medium">{p.count}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-          <h2 className="font-semibold text-slate-900 mb-4">Top Referrers</h2>
-          {summary.topReferrers.length === 0 ? (
-            <p className="text-sm text-slate-400">No data yet.</p>
-          ) : (
-            <div className="divide-y divide-slate-100">
-              {summary.topReferrers.map((r) => (
-                <div key={r.source} className="flex items-center justify-between py-2.5 text-sm">
-                  <span className="text-slate-700">{REFERRER_LABELS[r.source] ?? r.source}</span>
-                  <span className="text-slate-500 font-medium">{r.count}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <TopList title="Top Pages" rows={summary.topPages.map((p) => [p.path, p.count])} />
+        <TopList title="Top Referrers" rows={summary.topReferrers.map((r) => [REFERRER_LABELS[r.source] ?? r.source, r.count])} />
+        <TopList
+          title="Top Locations"
+          note="Visits per city. Guessed from the visitor's network, so it can be a nearby city, or a wrong one with a VPN."
+          rows={summary.topPlaces.map((p) => [p.place, p.count])}
+        />
       </div>
+    </div>
+  );
+}
+
+function TopList({ title, note, rows }: { title: string; note?: string; rows: [string, number][] }) {
+  return (
+    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+      <h2 className="font-semibold text-slate-900">{title}</h2>
+      {note && <p className="text-xs text-slate-500 mt-1">{note}</p>}
+      {rows.length === 0 ? (
+        <p className="text-sm text-slate-400 mt-4">No data yet.</p>
+      ) : (
+        <div className="divide-y divide-slate-100 mt-4">
+          {rows.map(([label, count]) => (
+            <div key={label} className="flex items-center justify-between gap-4 py-2.5 text-sm">
+              <span className="text-slate-700 truncate">{label}</span>
+              <span className="text-slate-500 font-medium">{count}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
