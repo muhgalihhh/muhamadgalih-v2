@@ -18,8 +18,10 @@ export type Face = {
   mouthW: number; smile: number; open: number; round: number; mouthX: number; mouthY: number; mouthTilt: number;
   browY: number; browTilt: number; browSkew: number;
   blush: number;
+  /** eyes squeezed shut like > <, and eyes that spin (`spin` in radians); 0 → 1 */
+  squeeze: number; dizzy: number; spin: number;
 };
-const NEUTRAL: Face = { upL: .185, upR: .185, loL: -.30, loR: -.30, tilt: .02, iris: 1, gazeX: 0, gazeY: 0, mouthW: .20, smile: -.03, open: 0, round: 0, mouthX: 0, mouthY: 0, mouthTilt: 0, browY: 0, browTilt: 0, browSkew: 0, blush: .5 };
+const NEUTRAL: Face = { upL: .185, upR: .185, loL: -.30, loR: -.30, tilt: .02, iris: 1, gazeX: 0, gazeY: 0, mouthW: .20, smile: -.03, open: 0, round: 0, mouthX: 0, mouthY: 0, mouthTilt: 0, browY: 0, browTilt: 0, browSkew: 0, blush: .5, squeeze: 0, dizzy: 0, spin: 0 };
 export const FACES = {
   neutral: NEUTRAL,
   smirk: { ...NEUTRAL, smile: .11, mouthW: .27, mouthX: .05, mouthY: .03, mouthTilt: .10, browSkew: .04 },
@@ -30,6 +32,9 @@ export const FACES = {
   sip: { ...NEUTRAL, upL: -.10, upR: -.10, loL: -.13, loR: -.13, tilt: 0, smile: 0, mouthW: .075, open: .07, round: 1, mouthY: .03, browY: .07, blush: 1 },
   focus: { ...NEUTRAL, upL: .14, upR: .14, tilt: .02, gazeY: -.09, smile: .05, mouthW: .20, browY: .0, browTilt: .02 },
   puzzled: { ...NEUTRAL, upL: .27, upR: .19, tilt: -.02, smile: -.09, mouthW: .19, mouthX: .04, mouthTilt: -.08, browY: .05, browTilt: -.10, browSkew: -.07, blush: .3 },
+  ouch: { ...NEUTRAL, upL: -.02, upR: -.02, loL: -.02, loR: -.02, tilt: 0, squeeze: 1, smile: -.10, mouthW: .24, open: .20, round: .55, mouthY: .03, browY: -.02, browTilt: -.16, blush: 1 },
+  cross: { ...NEUTRAL, upL: .13, upR: .13, loL: -.24, loR: -.24, tilt: .09, smile: -.16, mouthW: .17, mouthY: -.02, browY: -.05, browTilt: .20, blush: 1 },
+  dizzy: { ...NEUTRAL, upL: .30, upR: .30, loL: -.32, loR: -.32, tilt: 0, dizzy: 1, smile: 0, mouthW: .26, browY: .10, browTilt: -.14, blush: .9 },
 } satisfies Record<string, Face>;
 
 const faceUniforms = () => ({
@@ -38,10 +43,11 @@ const faceUniforms = () => ({
   uTilt: { value: 0 },
   uMouth: { value: new THREE.Vector4() },
   uMouthPos: { value: new THREE.Vector3() },
+  uDaze: { value: new THREE.Vector3() }, // squeeze, dizzy, spin
 });
 
 const FACE_PARS = /* glsl */ `
-uniform vec4 uGaze, uLid, uMouth; uniform float uTilt; uniform vec3 uMouthPos;
+uniform vec4 uGaze, uLid, uMouth; uniform float uTilt; uniform vec3 uMouthPos, uDaze;
 float band(float d, float w, float aa){ return 1. - smoothstep(w - aa, w + aa, abs(d)); }
 float blob(vec2 p, float s){ return exp(-dot(p,p)/(s*s)); }
 const float EW = .335;                                      // half the width of an eye
@@ -91,7 +97,7 @@ if (front > .5 && abs(e.x) < .5 && abs(e.y) < .55) {
   float su = inversesqrt(1. + pow((lid(e.x + h, up, 2.7) - lid(e.x - h, up, 2.7)) / (2. * h), 2.));
   float sl = inversesqrt(1. + pow((lid(e.x + h, lo, 2.3) - lid(e.x - h, lo, 2.3)) / (2. * h), 2.));
   float dU = (e.y - U) * su, dD = (D - e.y) * sl, shut = 1. - smoothstep(.02, .16, up - lo);
-  float ball = 1. - smoothstep(-aa, aa, max(max(dU, dD), abs(e.x) - EW));
+  float ball = (1. - smoothstep(-aa, aa, max(max(dU, dD), abs(e.x) - EW))) * step(uDaze.x, .8);
   // eyeball
   vec2 ic = vec2(sd * uGaze.x - .035, uGaze.y - .035), ip = (e - ic) / (vec2(.200, .262) * uGaze.z); float r = length(ip), ra = aa / .2;
   vec3 eye = mix(${rgb("#FFFDFB")}, ${rgb("#C3C6E4")}, smoothstep(-.085 - aa, -.085 + aa, dU));
@@ -103,6 +109,9 @@ if (front > .5 && abs(e.x) < .5 && abs(e.y) < .55) {
   vec2 hp = vec2(ip.x * sd, ip.y);                          // both highlights on the side of the sun
   eye = mix(eye, vec3(1.), band(length((hp - vec2(.30, .38)) * vec2(1., .80)), .27, ra));
   eye = mix(eye, vec3(1.), band(length(hp - vec2(-.36, -.44)), .12, ra) * .9);
+  // dizzy: a spiral instead of the iris
+  { vec2 q = vec2((e.x + .03) * sd, e.y) / vec2(.9, 1.); float l = length(q), turn = l / .088 - (atan(q.y, q.x) + uDaze.z) / 6.2832, c = abs(fract(turn) - .5) * .088;
+    eye = mix(eye, mix(${rgb("#FFFDFB")}, ${rgb("#2C1418")}, (1. - smoothstep(.017 - aa, .017 + aa, c)) * step(l, .25)), uDaze.y); }
   base = mix(base, eye, ball); shade = mix(shade, eye * vec3(.80,.80,.95), ball); 
   // lashes: heavy on top, with a flick at the outer corner; a short thin line below
   float t = mix(.020, .056, smoothstep(-1., .55, n)) * smoothstep(1.22, .95, n) * smoothstep(-1., -.72, n);
@@ -110,13 +119,15 @@ if (front > .5 && abs(e.x) < .5 && abs(e.y) < .55) {
   float lower = band(dD + .004, .0095 * smoothstep(-.75, .3, n), aa) * step(abs(n), 1.) * smoothstep(-.7, -.4, n) * (1. - shut);
   float fold = band(e.y - (U + .070 + .02 * n), .0075, aa) * smoothstep(-.62, -.4, n) * smoothstep(1.02, .8, n) * (1. - shut);
   base = mix(base, ${rgb("#B4695C")}, max(fold, 0.) * .8); shade = mix(shade, ${rgb("#8E4552")}, max(fold, 0.) * .8);
-  ink = max(lash, lower);
+  // squeezed shut: > <
+  { float x = e.x + .03, c = max(abs(abs(e.y - .01) - (x + .20) * .62) * .85, max(-x - .24, x - .20));
+    ink = mix(max(lash, lower), (1. - smoothstep(.030 - aa, .030 + aa, c)) * smoothstep(.3, .8, uDaze.x), uDaze.x); }
 }
 // mouth
 {
   vec2 p = vec2(F.x - uMouthPos.x, F.y + .815 - uMouthPos.y - uMouthPos.z * F.x);
   float w = uMouth.x, open = max(uMouth.z, .02), xn = clamp(p.x / w, -1., 1.), q = xn*xn;
-  float v = p.y - uMouth.y * (q - .35);
+  float v = p.y - uMouth.y * (q - .35) - sin(p.x * 30.) * .030 * uDaze.y;   // a wobbly line when he is dizzy
   float k0 = length(vec2(p.x / w, v / open)), k1 = length(vec2(p.x / (w*w), v / (open*open)));
   float bowl = k0 * (k0 - 1.) / max(k1, 1e-4);              // ellipse; its top half is cut off for a laugh
   float opened = smoothstep(.02, .06, uMouth.z);
@@ -259,6 +270,7 @@ export async function loadCharacter(url: string): Promise<Character> {
     face.uTilt.value = f.tilt;
     face.uMouth.value.set(f.mouthW, f.smile, f.open, f.round);
     face.uMouthPos.value.set(f.mouthX, f.mouthY, f.mouthTilt);
+    face.uDaze.value.set(f.squeeze, f.dizzy, f.spin);
     brows.forEach(({ mesh, home }, i) => {
       const s = i ? -1 : 1;
       mesh.position.set(home.x, home.y + f.browY + s * f.browSkew * -1, home.z - Math.abs(f.browY) * .12);

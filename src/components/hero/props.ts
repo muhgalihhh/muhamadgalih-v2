@@ -201,6 +201,7 @@ export function createProps(look: Look) {
       solid(rod([.02, .06], [.02, -.12], .125), { color: YELLOW }),
       at(solid(new THREE.SphereGeometry(.15, 24, 16), { color: YELLOW }), .02, -.52, 0),
     ),
+    star: () => solid(slab(rounded(Array.from({ length: 10 }, (_, i) => { const a = (i / 10 + .25) * Math.PI * 2, r = i % 2 ? .19 : .40; return [Math.cos(a) * r, Math.sin(a) * r]; }), .10), .08), { color: YELLOW }),
     note: (color: string) => group(
       at(solid(new THREE.SphereGeometry(.20, 24, 16).scale(1.15, .85, .8), { color }), 0, -.36, 0, 0, 0, .3),
       solid(rod([.17, -.32], [.17, .34], .05), { color }),

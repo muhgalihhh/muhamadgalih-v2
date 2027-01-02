@@ -52,6 +52,7 @@ npm test       # node --test unit tests (src/lib/*.test.ts)
 - Cloud banks that touch the page use the `low` drawing: its lower edge is empty, so it needs no fade.
 - The character is real 3D drawn like anime (2.5D): flat colours in two tones, ink lines, no realistic materials (`toon.ts`). New props use the same shader through `props.ts`; what he does on a page is an act in `acts.ts`.
 - In the home act he jumps with the tools of the three tracks: a pencil and a laptop in his hands, seven more around him (`kit` in `acts.ts`, one place for wide and one for upright screens). Everything there follows the scroll, so it also runs backwards.
+- Clicking him on the home page gives a reaction (`pokable` in `acts.ts`, one list per spot): his head says ouch, after a few clicks in a row it spins, his body is ticklish. The bubble and the button hang on the top of his hair (`stage.at`), so they move with him. A new reaction is a face in `FACES` and a line in `REACTIONS`.
 - The lanyard on the home page (`src/components/lanyard`) uses the same shader. The card hangs from a swivel: its rotation never reaches the strap, which only gets a small tug while the card spins.
 - The model comes from `tools/character` (see its README, also for the stills shown before the 3D is ready).
 

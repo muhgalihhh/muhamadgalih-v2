@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { ACTS, JOINTS, REST, type ActName, type Cast, type Hold } from "./acts";
+import { ACTS, JOINTS, REST, type ActName, type Cast, type Hold, type Spot } from "./acts";
 import { FACES, loadCharacter, type Face, type Joint, type Side } from "./character";
 import { tint } from "./toon";
 import { createProps } from "./props";
@@ -21,10 +21,14 @@ export type Stage = {
   input: StageInput;
   frame: (dt: number) => void;
   resize: (w: number, h: number, dpr: number) => void;
-  /** wave again, with a wink */
-  greet: () => void;
-  /** true while the hand is up, for the speech bubble */
-  waving: () => boolean;
+  /** somebody clicks on him, from the left (-1) or the right (1) of the picture */
+  poke: (spot: Spot, from: number) => void;
+  /** he is reacting to that */
+  busy: () => boolean;
+  /** for the speech bubble */
+  says: () => string;
+  /** the top of his hair: pixels from the middle and from the top of the canvas, and how many pixels one unit is */
+  at: { x: number; y: number; unit: number };
   dispose: () => void;
 };
 
@@ -104,6 +108,7 @@ export async function createStage(canvas: HTMLCanvasElement, url: string, name: 
   gl.render(scene, camera);
 
   const input: StageInput = { scroll: 0, px: 0, py: 0, night: 0, still: false };
+  const at = { x: 0, y: 0, unit: 1 };
   let width = 1, height = 1, time = act.begin, blinkAt = time + 3, first = true;
   const look = { x: 0, y: 0 };
   const face: Face = { ...FACES.neutral };
@@ -141,7 +146,7 @@ export async function createStage(canvas: HTMLCanvasElement, url: string, name: 
     face.gazeX = ease(face.gazeX, clamp(look.x * .16, -.10, .10), 12);
     face.gazeY = ease(face.gazeY, clamp(look.y * .08 + mood.face.gazeY, -.10, .08), 12);
     if (time > blinkAt + .16) blinkAt = time + 1.8 + Math.random() * 3.2;
-    const blink = time > blinkAt && !still ? Math.sin(((time - blinkAt) / .16) * Math.PI) : 0;
+    const blink = time > blinkAt && !still && !act.busy?.() ? Math.sin(((time - blinkAt) / .16) * Math.PI) : 0;
     man.setFace(blink > 0 ? { ...face, upL: lerp(face.upL, -.14, blink), upR: lerp(face.upR, -.14, blink), loL: lerp(face.loL, -.17, blink), loR: lerp(face.loR, -.17, blink) } : face);
     const { uSway, uRimDir } = man.look;
     uSway.value.y = ease(uSway.value.y, wind.y, 9);
@@ -161,6 +166,7 @@ export async function createStage(canvas: HTMLCanvasElement, url: string, name: 
     camera.aspect = width / height;
     camera.setViewOffset(width, height, shift * width, -((bottom + all / 2 - eye) / all) * height, width, height);
     gl.render(scene, camera);
+    at.unit = height / all; at.x = -shift * width; at.y = height - (actor.position.y + 13.6 - bottom) * at.unit;
     first = false;
   };
 
@@ -168,8 +174,10 @@ export async function createStage(canvas: HTMLCanvasElement, url: string, name: 
     input,
     frame,
     resize: (w, h, dpr) => { width = w; height = h; gl.setPixelRatio(dpr); gl.setSize(w, h, false); },
-    greet: () => act.greet?.(),
-    waving: () => act.waving?.() ?? false,
+    poke: (spot, from) => act.poke?.(spot, from),
+    busy: () => act.busy?.() ?? false,
+    says: () => act.says?.() ?? "",
+    at,
     dispose: () => {
       man.dispose(); props.dispose(); key.shadow.map?.dispose(); gl.dispose();
       if (!canvas.isConnected) gl.forceContextLoss(); // browsers allow about 16 at a time, and every page has two

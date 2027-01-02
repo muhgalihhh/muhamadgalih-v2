@@ -40,9 +40,14 @@ export type Act = {
   play: (c: Cast) => Mood;
   /** once the arms are in place: things that follow a hand */
   after?: (c: Cast) => void;
-  greet?: () => void;
-  waving?: () => boolean;
+  /** somebody clicks on him; `from`: -1 = on his left in the picture → 1 */
+  poke?: (spot: Spot, from: number) => void;
+  /** a reaction is going on */
+  busy?: () => boolean;
+  /** what the speech bubble says, if anything */
+  says?: () => string;
 };
+export type Spot = "head" | "body";
 export type ActMaker = (man: Character, props: Props, scene: THREE.Scene) => Act;
 
 /** smooth curve through [position, value] keys */
@@ -81,11 +86,11 @@ function lean(cur: Cast["cur"], pose: Pose, k: number, loose = false) {
 
 /** Waves for four seconds, then waits; shared by the hero and the footer */
 function waver(first: number, pause: number) {
-  let hello = first, wink = false, now = 0;
+  let hello = first, now = 0;
   return {
     move({ cur, t, still }: Cast, k: number) {
       let w = t - hello;
-      if (w >= pause && !still) { hello = t; wink = false; w = 0; }
+      if (w >= pause && !still) { hello = t; w = 0; }
       now = still ? 1 : smoothstep(w, 0, .45) * (1 - smoothstep(w, 3.3, 3.9)) * k;
       const beat = still ? 0 : sin(w * 8.6) * now;
       lean(cur, WAVE, now, true);
@@ -93,10 +98,67 @@ function waver(first: number, pause: number) {
       cur.handR[2] += (still ? 0 : sin(w * 8.6 - .7) * now) * .22;
       cur.torsoJ[2] += beat * .012;
       cur.headJ[2] -= beat * .02;
-      return { up: now, beat, face: now > .4 ? (wink ? FACES.wink : w < 1.7 && !still ? FACES.laugh : FACES.smile) : null };
+      return { up: now, beat, face: now > .4 ? (w < 1.7 && !still ? FACES.laugh : FACES.smile) : null };
     },
-    again: (t: number) => { if (now < .3) { hello = t; wink = true; } },
     up: () => now,
+  };
+}
+
+/** Clicks on him. His head hurts, and after a few in a row it spins; everywhere else he is ticklish. */
+const REACTIONS: Record<Spot, [says: string, face: Face, seconds: number][]> = {
+  head: [["Ouch!", FACES.ouch, 1.5], ["Ow ow!", FACES.ouch, 1.5], ["Hey!", FACES.cross, 1.9], ["Whoa…", FACES.dizzy, 3.8]],
+  body: [["Haha!", FACES.laugh, 1.4], ["Stop it!", FACES.laugh, 1.7]],
+};
+function pokable(man: Character, stars: THREE.Object3D[]) {
+  const ring = new THREE.Group().add(...stars);
+  man.joints.headJ.add(ring);
+  ring.position.set(0, 3.45, 0); ring.rotation.set(.20, 0, -.10);
+  let age = 99, turn = 0, spot: Spot = "head", side = 1;
+  const at = [0, 0], speed = [0, 0]; // the blow: a spring backwards and one sideways
+  const now = () => REACTIONS[spot][turn];
+  const busy = () => age < now()[2];
+  return {
+    busy,
+    says: () => (busy() ? now()[0] : ""),
+    poke(where: Spot, from: number) {
+      speed[0] -= where === "head" ? 3.2 : .8; speed[1] += from * (where === "head" ? 5.5 : 2.5);
+      if (busy() && now()[1] === FACES.dizzy) return; // he has to get over that first
+      turn = where === spot && age < now()[2] + 1.5 ? (turn + 1) % REACTIONS[spot].length : 0;
+      spot = where; side = from < 0 ? -1 : 1; age = 0;
+    },
+    /** `k`: how far his arms are free */
+    move({ cur, dt, still, hold, wind }: Cast, k: number) {
+      age += dt;
+      const [, face, span] = now(), dizzy = face === FACES.dizzy, on = still ? 0 : smoothstep(age, 0, .12) * (1 - smoothstep(age, span - .35, span));
+      if (still) speed.fill(0);
+      for (let i = 0; i < 2; i++) { speed[i] += (-190 * at[i] - 8 * speed[i]) * dt; at[i] += speed[i] * dt; }
+      cur.headJ[0] += at[0]; cur.headJ[2] += at[1]; cur.headJ[1] += at[1] * .5;
+      cur.torsoJ[0] += at[0] * .25; cur.torsoJ[2] += at[1] * .25;
+      wind.x -= speed[1] * .035;
+      if (spot === "body") { // doubles up and giggles
+        const giggle = sin(age * 24) * on;
+        cur.torsoJ[0] += .10 * on + giggle * .018; cur.torsoJ[2] += side * .07 * on + sin(age * 9) * .03 * on; cur.headJ[2] += sin(age * 9 + 1) * .05 * on;
+        for (const s of ["R", "L"] as const) cur[`arm${s}`][2] += (s === "R" ? -1 : 1) * giggle * .05;
+      } else if (dizzy) {
+        cur.headJ[2] += sin(age * 4.6) * .15 * on; cur.headJ[0] += cos(age * 4.6) * .09 * on;
+        cur.torsoJ[2] -= sin(age * 4.6) * .05 * on;
+      } else if (face === FACES.cross) {
+        cur.torsoJ[0] += .09 * on; cur.headJ[0] += .04 * on; cur.headJ[2] += sin(age * 30) * .018 * (1 - smoothstep(age, .2, .8)) * on;
+      } else { // rubs the spot
+        const up = smoothstep(age, .12, .42) * (1 - smoothstep(age, span - .4, span)) * k * (still ? 0 : 1), rub = sin(age * 15) * .13;
+        if (up > 0) {
+          const hand = side < 0 ? "R" : "L";
+          hold[hand] = { wrist: [side * (2 + rub * .4), 5.5 + rub, 1.75], fingers: [-side * .55, .80, -.15], palm: [-side * .40, -.30, -.90], elbow: [side, -.5, -.1], k: up };
+          man.setHand(hand, "Open");
+        }
+      }
+      stars.forEach((o, i) => {
+        const a = age * 4.2 + (i / stars.length) * TAU;
+        o.position.set(cos(a) * 2.35, sin(age * 6 + i * 2) * .08, sin(a) * 2.35); o.rotation.set(0, sin(a * 2) * .5, age * 2 + i);
+        grow(o, dizzy ? on * .95 : 0);
+      });
+      return { on, face: busy() ? (dizzy ? { ...face, spin: age * 9 } : face) : null };
+    },
   };
 }
 
@@ -104,7 +166,8 @@ function waver(first: number, pause: number) {
 // The tools of his trade jump with him: some for code, some for design, some for data
 const home: ActMaker = (man, props, scene) => {
   const wave = waver(1, 9.5);
-  let lastY = 0, now = 0, half = 10, upright = false; // half: how far the picture reaches to the side during the jump
+  const clicks = pokable(man, Array.from({ length: 4 }, props.star));
+  let lastY = 0, half = 10, upright = false, hurt = 0; // half: how far the picture reaches to the side during the jump
   // where each one hangs in the air: next to him on a wide screen [x, y], around him on an upright one [x, y]
   const kit = ([
     [props.code(), [-6.7, 16.5], [-3.0, 18.7], 2.1],
@@ -127,8 +190,9 @@ const home: ActMaker = (man, props, scene) => {
   pencil.position.set(0, -.86, .42); pencil.rotation.set(0, 0, -PI / 2 + .55);
   return {
     begin: 0,
-    greet: () => wave.again(now),
-    waving: () => wave.up() > .55,
+    poke: clicks.poke,
+    busy: clicks.busy,
+    says: () => clicks.says() || (wave.up() > .55 ? "Hi!" : ""),
     view(w, h, p) { // chest-up first, pulls back for the jump
       const portrait = w < h, wide = portrait ? Math.max(20.6, (9.5 * h) / w) : 17.6, near = Math.max(portrait ? 13.6 : 12.3, (7.9 * h) / w), far = smoothstep(p, .07, .38);
       const units = lerp(near, wide, far), top = portrait ? .465 : .525; // where the top of his hair sits, as a fraction from the top
@@ -137,7 +201,6 @@ const home: ActMaker = (man, props, scene) => {
     },
     play(c) {
       const { t, dt, p, still, actor, cur } = c;
-      now = t;
       const rise = still ? 1 : clamp((t - .15) / 1.15, 0, 1), idle = 1 - smoothstep(p, .03, .13);
       const y = lerp(-8.5, 0, backOut(rise)) + track([[.05, 0], [.16, -1.25], [.32, 2.4], [.46, 3.5], [.60, 2.9], [.74, -1.5], [.88, -10], [1, -20]], p);
       actor.position.y = y;
@@ -147,7 +210,7 @@ const home: ActMaker = (man, props, scene) => {
       const breathe = still ? 0 : sin(t * 2.1) * idle, stretch = clamp(vy * .004, -.07, .07) + breathe * .004;
       actor.scale.set(1 - stretch * .5, 1 + stretch, 1 - stretch * .5);
 
-      const w = wave.move(c, idle), fall = smoothstep(p, .57, .70);
+      const w = wave.move(c, idle * (1 - hurt)), fall = smoothstep(p, .57, .70);
       lean(cur, CROUCH, smoothstep(p, .05, .17) * (1 - smoothstep(p, .19, .29)));
       lean(cur, JUMP, smoothstep(p, .19, .31) * (1 - smoothstep(p, .58, .70)));
       lean(cur, FALL, fall);
@@ -173,13 +236,15 @@ const home: ActMaker = (man, props, scene) => {
       // the laptop stands on his palm like a tray, until he falls and it flies off
       const lost = Math.max(0, p - .57);
       c.hold.L = { wrist: [2.55, 4.30, .80], fingers: [.62, -.12, .70], palm: [-.05, 1, .25], elbow: [.7, -1, -.1], k: taken * (1 - fall) };
+      const ouch = clicks.move(c, idle); // may take that hand
+      hurt = ouch.on;
       laptop.position.set(3.15 + lost * 4, 4.98 + lost * 26, .30); laptop.rotation.set(.30 + lost * 7, PI - .22, sin(t * 1.8) * .03 - lost * 6);
       grow(laptop, taken && backOut(taken) * lerp(.72, .95, roomy));
 
       c.wind.y = clamp(-vy * .035, -.35, .75) + fall * .35; // up when he falls, down when he shoots up
       c.wind.x = -w.beat * .05;
       return {
-        face: p > .58 ? FACES.wow : p > .19 ? FACES.laugh : p > .06 ? FACES.smirk /* up to something */ : w.face ?? FACES.smile,
+        face: ouch.face ? ouch.face : p > .58 ? FACES.wow : p > .19 ? FACES.laugh : p > .06 ? FACES.smirk /* up to something */ : w.face ?? FACES.smile,
         alive: still ? 0 : idle * smoothstep(t, 1.6, 2.6),
       };
     },
@@ -315,15 +380,11 @@ const bye: ActMaker = (man, props) => {
   const wave = waver(1, 8), notes = [COLORS.YELLOW, COLORS.CORAL, COLORS.SKY].map(props.note);
   man.joints.headJ.add(props.headphones());
   man.root.add(...notes);
-  let now = 0;
   return {
     begin: 2.9,
-    greet: () => wave.again(now),
-    waving: () => wave.up() > .55,
     view: BUST,
     play(c) {
       const { t, cur } = c, nod = sin(t * TAU * 1.05);
-      now = t;
       float(c, -.05);
       const w = wave.move(c, 1), groove = 1 - w.up * .7;
       cur.headJ[0] += Math.abs(nod) * .10 * groove - .03; cur.headJ[2] += sin(t * PI * 1.05) * .09 * groove; cur.torsoJ[2] += sin(t * PI * 1.05) * .035 * groove;

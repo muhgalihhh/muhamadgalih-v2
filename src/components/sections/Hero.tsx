@@ -39,7 +39,7 @@ export default function Hero({ profile }: { profile?: Profile | null }) {
 
         <motion.div
           style={{ y: textY, opacity: textOpacity, visibility: textVisibility }}
-          className="absolute inset-x-0 top-0 flex flex-col items-center px-6 pt-[clamp(2.5rem,7svh,4rem)] md:pt-[clamp(5.5rem,12svh,7rem)] text-center text-ink pointer-events-none short:items-start short:text-left short:pl-10 short:pr-[44vw] short:pt-20"
+          className="absolute inset-x-0 top-0 flex flex-col items-center px-4 min-[380px]:px-6 pt-[clamp(2.5rem,7svh,4rem)] md:pt-[clamp(5.5rem,12svh,7rem)] text-center text-ink pointer-events-none short:items-start short:text-left short:pl-10 short:pr-[44vw] short:pt-20"
         >
           <h1 className="font-display font-extrabold tracking-[-0.03em] leading-[1] text-balance text-[clamp(2.1rem,min(6vw,8.6svh),5rem)] max-w-[17ch] md:max-w-[24ch]">
             {name} designs it, builds it, and measures it.
@@ -49,7 +49,7 @@ export default function Hero({ profile }: { profile?: Profile | null }) {
             {(profile?.availability ?? true) && " Taking on new projects."}
           </p>
 
-          <div className="flex flex-wrap items-center justify-center short:justify-start gap-x-6 gap-y-3 mt-[clamp(1rem,2.8svh,1.75rem)] pointer-events-auto">
+          <div className="flex flex-wrap items-center justify-center short:justify-start gap-x-3 min-[380px]:gap-x-6 gap-y-3 mt-[clamp(1rem,2.8svh,1.75rem)] pointer-events-auto">
             <a
               href="#works"
               onClick={(e) => handleAnchorClick(e, "works")}

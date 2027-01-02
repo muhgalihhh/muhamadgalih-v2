@@ -3,7 +3,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { introOver } from "@/components/ui/Curtain";
-import type { ActName } from "./acts";
+import type { ActName, Spot } from "./acts";
 import type { Stage } from "./stage";
 
 /** Software rendering would freeze the page, so it counts as "no WebGL" */
@@ -25,9 +25,10 @@ type Options = {
   onFail?: () => void;
 };
 
-/** Runs the 3D character in a canvas: loads it, keeps it sharp but smooth, and stops while it is off screen */
+/** Runs the 3D character in a canvas: loads it, keeps it sharp but smooth, and stops while it is off screen. Returns how to poke him. */
 export function useStage(canvas: RefObject<HTMLCanvasElement | null>, options: Options) {
   const stage = useRef<Stage | null>(null);
+  const run = useRef(() => {});
   const dark = useTheme().resolvedTheme === "dark";
   const { act, still, lazy, off } = options;
 
@@ -65,9 +66,10 @@ export function useStage(canvas: RefObject<HTMLCanvasElement | null>, options: O
       live.current.before?.(st);
       st.frame(dt);
       live.current.after?.(st);
-      if (!live.current.still) raf = requestAnimationFrame(tick);
+      if (!live.current.still || st.busy()) raf = requestAnimationFrame(tick);
     };
     const wake = () => { last = 0; if (!raf) raf = requestAnimationFrame(tick); };
+    run.current = wake;
 
     const move = (e: PointerEvent) => {
       const st = stage.current;
@@ -119,5 +121,5 @@ export function useStage(canvas: RefObject<HTMLCanvasElement | null>, options: O
     };
   }, [canvas, act, lazy, off]);
 
-  return stage;
+  return (spot: Spot, from: number) => { stage.current?.poke(spot, from); run.current(); };
 }
