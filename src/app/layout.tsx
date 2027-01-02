@@ -1,24 +1,14 @@
 import type { Metadata } from "next";
-import { Gabarito, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import PublicLayout from "@/components/ui/PublicLayout";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { getProfile } from "@/lib/data/portfolio";
 import { SITE_URL } from "@/lib/siteUrl";
 
-const gabarito = Gabarito({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-gabarito",
-  display: "swap",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
+// Both from Google Fonts (latin), kept here because a dropped download would break the build
+const gabarito = localFont({ src: "./fonts/gabarito.woff2", weight: "500 800", variable: "--font-gabarito" });
+const jakarta = localFont({ src: "./fonts/plus-jakarta-sans.woff2", weight: "400 700", variable: "--font-jakarta" });
 
 // Name and alias come from the profile row, so renaming in the CMS updates every title.
 export async function generateMetadata(): Promise<Metadata> {
